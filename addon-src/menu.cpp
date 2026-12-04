@@ -5,6 +5,12 @@
 #include "eiface.h"
 #include "cdll_int.h"
 #include "ienginevgui.h"
+
+// Legacy Source SDK names VEngineVGui001 as its current interface.
+#ifndef VENGINE_VGUI_VERSION_OLD
+#define VENGINE_VGUI_VERSION_OLD VENGINE_VGUI_VERSION
+#endif
+
 #include "vgui/IVGui.h"
 #include "vgui/IPanel.h"
 #include "vgui/ISurface.h"
@@ -662,7 +668,6 @@ private:
             if (errno || end == text || !end || *end || !isfinite(value) || value < minValue || value > maxValue)
             {
                 m_status->SetText("Invalid value. Offsets: -20..20; mass and factors: 0..20.");
-                Refresh();
                 return;
             }
             values[field] = value;
@@ -894,7 +899,6 @@ private:
             {
                 m_status->SetText(field < 2 ? "Invalid value. Enter a finite angle from -5 to 5 degrees."
                                             : "Invalid value. Enter a finite angle from 0 to 5 degrees.");
-                Refresh();
                 return;
             }
             values[field] = value;
@@ -935,7 +939,8 @@ static const char *s_settingNames[] = {
     "hlvr_virtualstock_offset_fwd", "hlvr_virtualstock_offset_right", "hlvr_virtualstock_offset_up",
     "hlvr_virtualstock_max_shoulder_dist", "hlvr_virtualstock_lock_roll", "hlvr_control_grip_holster_mode",
     "hlvr_allow_generic_melee", "sk_plr_dmg_melee_generic", "hl2vru_melee_speed_hand",
-    "hl2vru_melee_speed_weapon", "hl2vru_melee_speed_controller"
+    "hl2vru_melee_speed_weapon", "hl2vru_melee_speed_controller",
+    "hl2vru_recoil_357_vmin", "hl2vru_recoil_357_vmax", "hl2vru_weight_realtime_dt"
 };
 
 static std::vector<SavedValue> CaptureValues()
@@ -1212,12 +1217,13 @@ public:
         general->AddBool("Apply per-weapon hand offsets", "hl2vru_weapon_offsets", m_refresh);
         general->AddBool("Restore revolver recoil", "hl2vru_recoil_restore", m_refresh);
         general->AddBool("Align revolver tracer", "hl2vru_tracer_fix", m_refresh);
-        general->AddInfo("Open this menu from the main or pause menu, or with hl2vru_menu. Changes are live; Apply saves them.\nRevolver fixes take effect on the next shot / weapon pickup.\nCancel restores the values from when this menu was opened.");
+        general->AddInfo("Open this menu from the main or pause menu, or with hl2vru_menu. Changes are live; Apply saves and closes.\nRevolver fixes take effect on the next shot / weapon pickup.\nCancel restores the values from when this menu was opened.");
         general->AddDefaultsButton();
         GetPropertySheet()->AddPage(general, "General");
 
         auto *weight = new SettingsPage(GetPropertySheet(), "WeightPage", "Weapon weight");
         weight->AddBool("Enable weight simulation", "hlvr_weight_enabled", m_refresh);
+        weight->AddBool("Frame-rate independent client weight", "hl2vru_weight_realtime_dt", m_refresh);
         weight->AddSlider("Overall strength", "hlvr_weight_mult", 0.0f, 10.0f, 0.01f, m_refresh);
         weight->AddSlider("Positional inertia", "hlvr_weight_blend_pos", 0.0f, 1.0f, 0.01f, m_refresh);
         weight->AddSlider("Turning inertia", "hlvr_weight_blend_ang", 0.0f, 1.0f, 0.01f, m_refresh);
@@ -1268,7 +1274,7 @@ public:
         m_resetState->SetSize(180, 28);
         GetPropertySheet()->AddPage(diagnostics, "Diagnostics");
 
-        m_status = new MenuLabel(this, "MenuStatus", "Changes are live. Apply saves; Cancel restores this session.", Color(185, 192, 203, 255));
+        m_status = new MenuLabel(this, "MenuStatus", "Changes are live. Apply saves and closes; Cancel restores this session.", Color(185, 192, 203, 255));
         StyleLabel(m_status, Color(185, 192, 203, 255));
         m_status->SetPaintBackgroundEnabled(true);
         m_status->SetBgColor(kMenuBackground);
@@ -1279,9 +1285,11 @@ public:
     void PerformLayout() override
     {
         vgui::PropertyDialog::PerformLayout();
-        // Scheme passes reset the tab font, so reapply the menu font after each layout.
+        // Modern HL2VR exposes a tab-font setter; older SDKs retain the engine's tab font.
+#ifndef HL2VRU_LEGACY_SDK
         if (vgui::HFont tabFont = MenuFont(false); tabFont != vgui::INVALID_FONT)
             GetPropertySheet()->SetTabFont(tabFont);
+#endif
         int x = 0, y = 0, wide = GetWide(), tall = GetTall();
         if (m_backdrop)
             m_backdrop->SetBounds(0, 0, GetWide(), GetTall());
@@ -1463,8 +1471,10 @@ protected:
         else if (!stricmp(command, "Apply"))
         {
             if (OnOK(true))
-                EnableApplyButton(true);
-            InvalidateLayout();
+            {
+                ReleaseModalSurface();
+                Close();
+            }
         }
         else if (!strcmp(command, "ResetState"))
         {
@@ -1502,6 +1512,8 @@ static void Menu_ToggleNow();
 
 static volatile LONG s_openRequested = 0;
 static volatile LONG s_pendingOptionsOpen = 0;
+static ULONGLONG s_pendingOptionsSince = 0;
+static const ULONGLONG kPendingOptionsTimeoutMs = 5000;
 #ifdef HL2VRU_DIAG
 static volatile LONG s_stateRequested = 0;
 #endif
@@ -1543,17 +1555,25 @@ public:
 
     void OnTick() override
     {
-    if (s_pendingOptionsOpen && s_engineVgui && !s_dialog)
-    {
-        vgui::VPANEL vroot = s_engineVgui->GetPanel(PANEL_ROOT);
-        vgui::VPANEL options = vroot ? FindVisiblePanelClass(vroot, "CVROptionsDialog", 0) : 0;
-        if (options)
+        if (InterlockedCompareExchange(&s_pendingOptionsOpen, 0, 0))
         {
-            InterlockedExchange(&s_pendingOptionsOpen, 0);
-            LOG("main-menu settings: native options visible, opening addon dialog\n");
-            Menu_ToggleNow();
+            if (GetTickCount64() - s_pendingOptionsSince >= kPendingOptionsTimeoutMs)
+            {
+                InterlockedExchange(&s_pendingOptionsOpen, 0);
+                LOG("main-menu settings: native options did not appear; open request dropped\n");
+            }
+            else if (s_engineVgui && !(s_dialog && s_dialog->IsVisible()))
+            {
+                vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
+                vgui::VPANEL options = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
+                if (options)
+                {
+                    InterlockedExchange(&s_pendingOptionsOpen, 0);
+                    LOG("main-menu settings: native options visible, opening addon dialog\n");
+                    Menu_ToggleNow();
+                }
+            }
         }
-    }
         if (!m_styled)
             ApplyStyle();
         UpdatePlacement();
@@ -1589,105 +1609,12 @@ private:
         m_styled = true;
     }
 
-    static vgui::VPANEL FindGameMenu(vgui::VPANEL root, int depth)
-    {
-        if (!root || depth > 5)
-            return 0;
-        const char *cls = (vgui::ipanel()->GetClassName)(root);
-        if (cls && !stricmp(cls, "CGameMenu"))
-            return root;
-        int count = vgui::ipanel()->GetChildCount(root);
-        for (int i = 0; i < count; ++i)
-        {
-            vgui::VPANEL found = FindGameMenu(vgui::ipanel()->GetChild(root, i), depth + 1);
-            if (found)
-                return found;
-        }
-        return 0;
-    }
-
     void UpdatePlacement()
     {
-        if (!s_engineVgui || !vgui::ipanel() || !vgui::input())
-        {
+        // The resource-driven menu entry is visible; this panel only supplies a
+        // tick signal for the deferred open path and is never shown.
+        if (IsVisible())
             SetVisible(false);
-            return;
-        }
-        if ((s_dialog && s_dialog->IsVisible()) || !s_engineVgui->IsGameUIVisible())
-        {
-            SetVisible(false);
-            return;
-        }
-        vgui::VPANEL gameui = s_engineVgui->GetPanel(PANEL_GAMEUIDLL);
-        vgui::VPANEL menu = FindGameMenu(gameui, 0);
-        if (!menu || !vgui::ipanel()->IsVisible(menu))
-        {
-            SetVisible(false);
-            return;
-        }
-
-        int minX = 0x7fffffff, minY = 0x7fffffff, maxRight = 0, maxBottom = 0, itemH = 0, items = 0;
-        int count = vgui::ipanel()->GetChildCount(menu);
-        for (int i = 0; i < count; ++i)
-        {
-            vgui::VPANEL child = vgui::ipanel()->GetChild(menu, i);
-            if (!child)
-                continue;
-            const char *cls = (vgui::ipanel()->GetClassName)(child);
-            if (!cls || stricmp(cls, "CGameMenuItem") || !vgui::ipanel()->IsVisible(child))
-                continue;
-            int x = 0, y = 0, w = 0, h = 0;
-            vgui::ipanel()->GetAbsPos(child, x, y);
-            vgui::ipanel()->GetSize(child, w, h);
-            if (w <= 0 || h <= 0)
-                continue;
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (x + w > maxRight) maxRight = x + w;
-            if (y + h > maxBottom) maxBottom = y + h;
-            itemH = h;
-            ++items;
-        }
-        if (!items)
-        {
-            SetVisible(false);
-            return;
-        }
-
-        int rootW = 0, rootH = 0;
-        vgui::ipanel()->GetSize(gameui, rootW, rootH);
-        int w = maxRight - minX;
-        if (w < 170) w = 170;
-        int h = itemH > 0 ? itemH : 24;
-        if (h < 20) h = 20;
-        int x = minX;
-        int y = maxBottom + 2;
-        if (rootH > 0 && y + h > rootH - 4)
-        {
-            int rightX = maxRight + 24;
-            if (rootW > 0 && rightX + w <= rootW - 4)
-            {
-                x = rightX;
-                y = minY + ((maxBottom - minY) - h) / 2;
-            }
-            else
-            {
-                y = minY - h - 2;
-                if (y < 4)
-                    y = maxBottom + 2;
-            }
-        }
-        if (y < 0)
-            y = 0;
-
-        if (vgui::ipanel()->GetParent(GetVPanel()) != gameui)
-            vgui::ipanel()->SetParent(GetVPanel(), gameui);
-        SetPos(x, y);
-        SetSize(w, h);
-        SetZPos(1000);
-        // The resource-driven gamemenu item is the only visible entry; this
-        // panel stays hidden but continues to tick the deferred open path.
-        SetVisible(false);
     }
 
     bool m_styled = false;
@@ -1701,19 +1628,20 @@ static vgui::VPANEL FindPanelClass(vgui::VPANEL root, const char *wanted, int de
 static void CommandOpen(const CCommand &)
 {
     LOG("in-game menu requested\n");
-if (s_engineClient && !s_engineClient->IsInGame() && s_engineVgui)
-{
-    vgui::VPANEL vguiRoot = s_engineVgui->GetPanel(PANEL_ROOT);
-    vgui::VPANEL options = vguiRoot ? FindVisiblePanelClass(vguiRoot, "CVROptionsDialog", 0) : 0;
-    if (!options)
+    Menu_EarlyInit(g_Game.engineFactory);
+    if (s_engineClient && !s_engineClient->IsInGame() && s_engineVgui && s_shortcut)
     {
-        s_engineClient->ClientCmd("ToggleVROptions");
-        InterlockedExchange(&s_pendingOptionsOpen, 1);
-        LOG("main-menu settings: opening native options first\n");
-        return;
+        vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
+        vgui::VPANEL options = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
+        if (!options)
+        {
+            s_engineClient->ClientCmd("ToggleVROptions");
+            s_pendingOptionsSince = GetTickCount64();
+            InterlockedExchange(&s_pendingOptionsOpen, 1);
+            LOG("main-menu settings: opening native options first\n");
+            return;
+        }
     }
-}
-//\n");
     Menu_ToggleNow();
 }
 
@@ -1890,9 +1818,17 @@ static void LogMenuState()
 static bool InitInterfaces(CreateInterfaceFn engineFactory)
 {
     s_engineClient = (IVEngineClient *)engineFactory(VENGINE_CLIENT_INTERFACE_VERSION, nullptr);
+#ifdef HL2VRU_LEGACY_SDK
+    // The legacy headers only declare VEngineVGui001; try the newer game
+    // interface first because its initial methods retain the same ABI.
+    s_engineVgui = (IEngineVGui *)engineFactory("VEngineVGui002", nullptr);
+    if (!s_engineVgui)
+        s_engineVgui = (IEngineVGui *)engineFactory(VENGINE_VGUI_VERSION, nullptr);
+#else
     s_engineVgui = (IEngineVGui *)engineFactory(VENGINE_VGUI_VERSION, nullptr);
     if (!s_engineVgui)
         s_engineVgui = (IEngineVGui *)engineFactory(VENGINE_VGUI_VERSION_OLD, nullptr);
+#endif
     ConnectTier3Libraries(&engineFactory, 1);
     auto *ivgui = vgui::ivgui();
     auto *panel = vgui::ipanel();
@@ -2021,27 +1957,43 @@ void Menu_EarlyInit(CreateInterfaceFn engineFactory)
 {
     if (s_shortcut)
         return;
-    LOG("menu shortcut init: begin vguiReady=%d\n", (int)s_vguiReady);
-    if (!s_vguiReady && !InitInterfaces(engineFactory))
+
+    static ULONGLONG nextAttempt = 0;
+    static bool deferralLogged = false;
+    const ULONGLONG now = GetTickCount64();
+    if (now < nextAttempt)
+        return;
+
+    if ((!s_vguiReady && !InitInterfaces(engineFactory)) || !s_engineVgui || !vgui::ipanel())
     {
-        LOG("menu shortcut deferred: vgui is not ready\n");
+        nextAttempt = now + 1000;
+        if (!deferralLogged)
+        {
+            LOG("menu shortcut deferred: vgui is not ready (retrying once per second)\n");
+            deferralLogged = true;
+        }
         return;
     }
-    LOG("menu shortcut init: interfaces ready\n");
-    s_shortcut = new MenuShortcutButton();
-    LOG("menu shortcut init: button constructed\n");
+
     vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_GAMEUIDLL);
     if (!root)
         root = s_engineVgui->GetPanel(PANEL_ROOT);
     if (!root)
     {
-        delete s_shortcut;
-        s_shortcut = nullptr;
-        LOGW("menu shortcut parent panel unavailable\n");
+        nextAttempt = now + 1000;
+        if (!deferralLogged)
+        {
+            LOG("menu shortcut deferred: parent panel is not ready (retrying once per second)\n");
+            deferralLogged = true;
+        }
         return;
     }
+
+    s_shortcut = new MenuShortcutButton();
     vgui::ipanel()->SetParent(s_shortcut->GetVPanel(), root);
     s_shortcut->SetVisible(false);
+    nextAttempt = 0;
+    deferralLogged = false;
     LOG("menu shortcut initialized root=%p\n", root);
 }
 
@@ -2104,6 +2056,8 @@ void Menu_Hide()
 void Menu_Shutdown()
 {
     InterlockedExchange(&s_openRequested, 0);
+    InterlockedExchange(&s_pendingOptionsOpen, 0);
+    s_pendingOptionsSince = 0;
     if (s_shortcut)
     {
         if (vgui::ivgui())

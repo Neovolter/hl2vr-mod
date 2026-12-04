@@ -40,37 +40,72 @@ uint8_t *FindUnique(const ModuleInfo &m, const char *pattern, int *count)
 {
     std::vector<int> pat;
     Parse(pattern, pat);
+    if (count) *count = 0;
+
+    const size_t patternSize = pat.size();
+    if (!m.text || patternSize == 0 || patternSize > m.textSize)
+        return nullptr;
+
+    size_t anchor = 0;
+    while (anchor < patternSize && pat[anchor] < 0)
+        ++anchor;
+    if (anchor == patternSize)
+        return nullptr; // An all-wildcard pattern cannot be unique.
+
+    const uint8_t expected = (uint8_t)pat[anchor];
+    uint8_t *candidate = m.text + anchor;
+    uint8_t *const last = m.text + (m.textSize - patternSize) + anchor;
     uint8_t *found = nullptr;
-    int n = 0;
-    if (!m.text || pat.empty()) { if (count) *count = 0; return nullptr; }
-    uint8_t *end = m.text + m.textSize - pat.size();
-    int first = pat[0];
-    for (uint8_t *p = m.text; p <= end; p++)
+    int hits = 0;
+    while (candidate <= last)
     {
-        if (first >= 0 && *p != first) continue;
-        size_t k = 1;
-        for (; k < pat.size(); k++)
-            if (pat[k] >= 0 && p[k] != pat[k]) break;
-        if (k == pat.size()) { n++; found = p; if (n > 1) break; }
+        candidate = (uint8_t *)memchr(candidate, expected, (size_t)(last - candidate) + 1);
+        if (!candidate)
+            break;
+
+        uint8_t *start = candidate - anchor;
+        size_t i = 0;
+        for (; i < patternSize; ++i)
+            if (pat[i] >= 0 && start[i] != (uint8_t)pat[i])
+                break;
+        if (i == patternSize)
+        {
+            found = start;
+            if (++hits > 1)
+                break;
+        }
+        ++candidate;
     }
-    if (count) *count = n;
-    return n == 1 ? found : nullptr;
+
+    if (count) *count = hits;
+    return hits == 1 ? found : nullptr;
 }
 
 uint8_t *FindString(const ModuleInfo &m, const char *s)
 {
-    size_t l = strlen(s) + 1;
-    for (uint8_t *p = m.base; p + l < m.base + m.size; p++)
+    if (!m.base || !s)
+        return nullptr;
+    const size_t length = strlen(s) + 1;
+    if (length > m.size)
+        return nullptr;
+
+    uint8_t *candidate = m.base;
+    uint8_t *const last = m.base + (m.size - length);
+    while (candidate <= last)
     {
-        if (*p == (uint8_t)s[0] && !memcmp(p, s, l) && (p == m.base || p[-1] == 0))
-            return p;
+        candidate = (uint8_t *)memchr(candidate, (uint8_t)s[0], (size_t)(last - candidate) + 1);
+        if (!candidate)
+            return nullptr;
+        if (!memcmp(candidate, s, length) && (candidate == m.base || candidate[-1] == 0))
+            return candidate;
+        ++candidate;
     }
     return nullptr;
 }
 
 uint8_t *FindPushImm(uint8_t *from, int len, uint32_t value)
 {
-    for (int i = 0; i < len - 5; i++)
+    for (int i = 0; from && i <= len - 5; i++)
         if (from[i] == 0x68 && *(uint32_t *)(from + i + 1) == value)
             return from + i;
     return nullptr;
@@ -78,7 +113,7 @@ uint8_t *FindPushImm(uint8_t *from, int len, uint32_t value)
 
 uint8_t *NextCallTarget(uint8_t *from, int len, uint8_t **callSite)
 {
-    for (int i = 0; i < len - 5; i++)
+    for (int i = 0; from && i <= len - 5; i++)
     {
         if (from[i] == 0xE8)
         {

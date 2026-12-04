@@ -1,6 +1,11 @@
 param([switch]$Uninstall, [string]$GamePath)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$packageDll = Join-Path $here 'files\addons\hl2vru.dll'
+if (-not (Test-Path $packageDll -PathType Leaf)) {
+    Write-Host 'Package file files\addons\hl2vru.dll is missing. Run this script from the release package folder, not from the source repository.' -ForegroundColor Red
+    exit 1
+}
 
 function Find-Game {
     $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
@@ -33,7 +38,7 @@ if (-not (Test-Path (Join-Path $game 'hlvr\gameinfo.txt') -PathType Leaf)) {
 }
 Write-Host "Game folder: $game"
 
-if (Get-Process hl2 -ErrorAction SilentlyContinue) {
+if (Get-Process -Name hl2, hl2vr -ErrorAction SilentlyContinue) {
     Write-Host 'Please close the game first.' -ForegroundColor Yellow
     Read-Host 'Press Enter'
     exit 1
@@ -41,7 +46,6 @@ if (Get-Process hl2 -ErrorAction SilentlyContinue) {
 
 $mods = @('hlvr', 'episodicvr', 'ep2vr') | Where-Object { Test-Path (Join-Path $game "$_\gameinfo.txt") }
 if ($Uninstall) {
-    $packageDll = Join-Path $here 'files\addons\hl2vru.dll'
     $packageHash = (Get-FileHash $packageDll).Hash
     foreach ($m in $mods) {
         $dll = Join-Path $game "$m\addons\hl2vru.dll"

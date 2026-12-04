@@ -7,6 +7,15 @@
 #include "icliententitylist.h"
 #include "icliententity.h"
 #include "cdll_int.h"
+#include <stdio.h>
+
+// Older Source SDK 2013 SP headers call the 021 server interface simply
+// INTERFACEVERSION_VENGINESERVER; newer HL2VR SDK headers expose the explicit
+// VERSION_21 spelling. Both names identify the same interface string.
+#ifndef INTERFACEVERSION_VENGINESERVER_VERSION_21
+#define INTERFACEVERSION_VENGINESERVER_VERSION_21 INTERFACEVERSION_VENGINESERVER
+#endif
+#include <string.h>
 
 GameAccess g_Game;
 static volatile LONG s_paused = 0;
@@ -14,6 +23,64 @@ static volatile LONG s_disabled = 0;
 static ModuleInfo s_client, s_server;
 
 static IVEngineServer *Eng() { return (IVEngineServer *)g_Game.engineServer; }
+
+// Reverse-engineered signatures and offsets are tied to a specific game build. Record
+// fingerprints of the modules actually loaded so reports can identify when they changed.
+static void LogModuleFingerprint(const char *name, const ModuleInfo &module)
+{
+    if (!module.base || module.size < sizeof(IMAGE_DOS_HEADER))
+        return;
+
+    const auto *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(module.base);
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE || dos->e_lfanew <= 0 ||
+        static_cast<uint64_t>(static_cast<uint32_t>(dos->e_lfanew)) + sizeof(IMAGE_NT_HEADERS32) > module.size)
+        return;
+
+    const auto *nt = reinterpret_cast<const IMAGE_NT_HEADERS32 *>(module.base + dos->e_lfanew);
+    if (nt->Signature != IMAGE_NT_SIGNATURE ||
+        nt->FileHeader.SizeOfOptionalHeader < sizeof(IMAGE_OPTIONAL_HEADER32) ||
+        nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC)
+        return;
+
+    LOG("%s: TimeDateStamp=%08lX SizeOfImage=%08lX CheckSum=%08lX\n", name,
+        (unsigned long)nt->FileHeader.TimeDateStamp,
+        (unsigned long)nt->OptionalHeader.SizeOfImage,
+        (unsigned long)nt->OptionalHeader.CheckSum);
+}
+
+static void LogGameBuild()
+{
+    IVEngineServer *engine = Eng();
+    if (!engine)
+        return;
+
+    char gameDir[MAX_PATH] = {};
+    engine->GetGameDir(gameDir, sizeof(gameDir));
+    char path[MAX_PATH + 16] = {};
+    if (_snprintf_s(path, sizeof(path), _TRUNCATE, "%s\\steam.inf", gameDir) < 0)
+    {
+        LOG("steam.inf path is too long for game directory %s\n", gameDir);
+        return;
+    }
+
+    FILE *file = nullptr;
+    if (fopen_s(&file, path, "r") != 0 || !file)
+    {
+        LOG("steam.inf not found in %s\n", gameDir);
+        return;
+    }
+
+    char line[128];
+    while (fgets(line, sizeof(line), file))
+    {
+        if (!_strnicmp(line, "PatchVersion=", 13) || !_strnicmp(line, "appID=", 6))
+        {
+            line[strcspn(line, "\r\n")] = '\0';
+            LOG("steam.inf %s\n", line);
+        }
+    }
+    fclose(file);
+}
 
 void *GetClientLocalPlayer()
 {
@@ -90,6 +157,10 @@ bool Addon_Init(CreateInterfaceFn engineFactory, CreateInterfaceFn serverFactory
         InterlockedExchange(&s_disabled, 1);
         return false;
     }
+    LogModuleFingerprint("client.dll", s_client);
+    LogModuleFingerprint("server.dll", s_server);
+    LogGameBuild();
+
     bool poseOk = Pose_Install(s_client, s_server);
     bool svFeatOk = SvFeat_Install(s_server, engineFactory);
     bool sightOk = Sight_Install(s_client, engineFactory);
@@ -109,7 +180,15 @@ bool Addon_Init(CreateInterfaceFn engineFactory, CreateInterfaceFn serverFactory
     {
         LOGW("required hooks were not installed - add-on disabled\n");
         Menu_Shutdown();
-        Hook_RemoveAll();
+        bool cleanupOk = Hook_RemoveAll();
+        if (cleanupOk)
+        {
+            Aim_Reset();
+            Sight_Reset();
+            Fixes_Shutdown();
+        }
+        else
+            LOGW("hook cleanup timed out; retaining detour state for safety\n");
         InterlockedExchange(&s_disabled, 1);
         return false;
     }
@@ -117,7 +196,15 @@ bool Addon_Init(CreateInterfaceFn engineFactory, CreateInterfaceFn serverFactory
     {
         LOGW("could not enable hooks\n");
         Menu_Shutdown();
-        Hook_RemoveAll();
+        bool cleanupOk = Hook_RemoveAll();
+        if (cleanupOk)
+        {
+            Aim_Reset();
+            Sight_Reset();
+            Fixes_Shutdown();
+        }
+        else
+            LOGW("hook cleanup timed out; retaining detour state for safety\n");
         InterlockedExchange(&s_disabled, 1);
         return false;
     }
@@ -132,11 +219,14 @@ bool Addon_Shutdown()
 {
     InterlockedExchange(&s_paused, 1);
     InterlockedExchange(&s_disabled, 1);
+    Menu_Shutdown();
+    // Disable MinHook detours before resetting state they access. Trampolines are
+    // retained because the DLL is pinned and failed cleanup can leave detours live.
+    bool hooksRemoved = Hook_RemoveAll();
     Aim_Reset();
     Sight_Reset();
-    Fixes_Shutdown();
-    Menu_Shutdown();
-    return Hook_RemoveAll();
+    Fixes_Shutdown(); // also restores the weapon-script parser vtable slots
+    return hooksRemoved;
 }
 
 void Addon_Pause()
@@ -177,6 +267,8 @@ void Addon_LevelInit(const char *map)
 
 void Addon_GameFrame(bool simulating)
 {
+    if (InterlockedCompareExchange(&s_disabled, 0, 0) != 0)
+        return;
     Menu_EarlyInit(g_Game.engineFactory);
     if (!Addon_IsPaused())
         Menu_Tick();

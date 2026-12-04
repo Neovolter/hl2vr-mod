@@ -62,6 +62,14 @@ bool Hook_EnableAll()
     return s_init && MH_EnableHook(MH_ALL_HOOKS) == MH_OK;
 }
 
+bool Hook_Remove(void *target)
+{
+    if (!s_init || !target)
+        return true;
+    MH_STATUS st = MH_RemoveHook(target);
+    return st == MH_OK || st == MH_ERROR_NOT_CREATED;
+}
+
 bool Hook_RemoveAll()
 {
     if (!s_init)

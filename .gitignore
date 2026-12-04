@@ -1,0 +1,7 @@
+obj/
+out/*.pdb
+out/*.exp
+out/*.lib
+*.ilk
+*.hl2vru.tmp
+*.hl2vru.rollback

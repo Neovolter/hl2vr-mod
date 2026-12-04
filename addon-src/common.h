@@ -67,6 +67,7 @@ ConVar *Wofs_Var(int field, int id);
 bool Hook_Create(void *target, void *detour, void **original, const char *name);
 bool Hook_EnableAll();
 bool Hook_RemoveAll();
+bool Hook_Remove(void *target); // remove a created hook when rolling back a failed install
 
 class HookActivity
 {

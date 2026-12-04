@@ -10,6 +10,15 @@
 #include "client_class.h"
 #include "basehandle.h"
 
+static CBaseHandle AimHandleFromRawIndex(uint32_t index)
+{
+#ifdef HL2VRU_LEGACY_SDK
+    return CBaseHandle(static_cast<unsigned long>(index));
+#else
+    return CBaseHandle::UnsafeFromIndex(static_cast<int>(index));
+#endif
+}
+
 #ifdef HL2VRU_DIAG
 
 static ConVar hl2vru_aim_diag("hl2vru_aim_diag", "0", FCVAR_NONE,
@@ -114,7 +123,7 @@ static IClientEntity *EntityFromHandle(uint32_t handle)
 {
     if (!g_Game.clientEntityList)
         return nullptr;
-    return ((IClientEntityList *)g_Game.clientEntityList)->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)handle));
+    return ((IClientEntityList *)g_Game.clientEntityList)->GetClientEntityFromHandle(AimHandleFromRawIndex(handle));
 }
 
 static const char *EntityClassName(IClientEntity *entity)
@@ -134,9 +143,9 @@ static bool LaserMatchesIgnore(void *ignore, uint32_t follow, uint32_t origin,
     CBaseHandle handle = ((IHandleEntity *)ignore)->GetRefEHandle();
     ignoreHandle = (uint32_t)handle.ToInt();
     auto *list = (IClientEntityList *)g_Game.clientEntityList;
-    IClientEntity *ignoreEntity = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)ignoreHandle));
-    IClientEntity *followEntity = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)follow));
-    IClientEntity *originEntity = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)origin));
+    IClientEntity *ignoreEntity = list->GetClientEntityFromHandle(AimHandleFromRawIndex(ignoreHandle));
+    IClientEntity *followEntity = list->GetClientEntityFromHandle(AimHandleFromRawIndex(follow));
+    IClientEntity *originEntity = list->GetClientEntityFromHandle(AimHandleFromRawIndex(origin));
     ignoreName = EntityClassName(ignoreEntity);
     followName = EntityClassName(followEntity);
     originName = EntityClassName(originEntity);

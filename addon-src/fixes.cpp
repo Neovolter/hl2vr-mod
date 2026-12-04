@@ -63,7 +63,7 @@ static bool HasCallTo(uint8_t *fn, uint8_t *target, int scanBytes)
 {
     if (!fn || !target)
         return false;
-    for (int i = 0; i < scanBytes - 5; ++i)
+    for (int i = 0; i <= scanBytes - 5; ++i)
     {
         if (fn[i] != 0xE8)
             continue;
@@ -137,6 +137,8 @@ static void ApplyRecoilFix(void *info, const char *className, int module)
     float beforeMin = *vmin, beforeMax = *vmax;
     float wantMin = Clamp(s_recoilMin.GetFloat(), 0.0f, 1000.0f);
     float wantMax = Clamp(s_recoilMax.GetFloat(), 0.0f, 1000.0f);
+    if (wantMax < wantMin)
+        wantMax = wantMin;
     // Only raise weak values; a custom script with stronger recoil is preserved.
     if (*vmin < wantMin) *vmin = wantMin;
     if (*vmax < wantMax) *vmax = wantMax;
@@ -291,18 +293,26 @@ void Fixes_Shutdown()
     {
         if (!s_parseVtable[i])
             continue;
+
+        void **vtable = s_parseVtable[i];
         DWORD oldProtect = 0;
-        if (VirtualProtect(s_parseVtable[i], sizeof(void *), PAGE_READWRITE, &oldProtect))
+        if (!VirtualProtect(vtable, sizeof(void *), PAGE_READWRITE, &oldProtect))
         {
-            s_parseVtable[i][0] = (void *)s_origParse[i];
-            DWORD ignored = 0;
-            VirtualProtect(s_parseVtable[i], sizeof(void *), oldProtect, &ignored);
+            LOGW("could not restore weapon script parser slot %d; parser detour remains active\n", i);
+            continue; // Keep the original pointer for a still-installed detour.
         }
+
+        vtable[0] = (void *)s_origParse[i];
         s_parseVtable[i] = nullptr;
+        DWORD ignored = 0;
+        if (!VirtualProtect(vtable, sizeof(void *), oldProtect, &ignored))
+            LOGW("could not restore memory protection for weapon script parser slot %d\n", i);
+        // Keep s_origParse: an in-flight parser detour may have entered just before
+        // shutdown, and the retained pointer lets it safely reach the real parser.
     }
-    s_origParse[0] = s_origParse[1] = nullptr;
-    s_origMuzzle = nullptr;
-    s_origFxTracer = nullptr;
+
+    // These are MinHook trampolines. The module is pinned and MinHook is not
+    // uninitialized, so preserve them in case a detour remains active after cleanup.
     Fixes_Reset();
 }
 

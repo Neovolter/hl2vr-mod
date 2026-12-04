@@ -9,6 +9,17 @@
 #include "client_class.h"
 #include "basehandle.h"
 
+static CBaseHandle HandleFromRawIndex(uint32_t index)
+{
+#ifdef HL2VRU_LEGACY_SDK
+    // Source SDK 2013 SP exposes the raw-handle constructor instead of the
+    // newer UnsafeFromIndex helper; the stored handle bits are identical.
+    return CBaseHandle(static_cast<unsigned long>(index));
+#else
+    return CBaseHandle::UnsafeFromIndex(static_cast<int>(index));
+#endif
+}
+
 static ConVar *s_cv[5][30];
 static char s_cvNames[5][30][48];
 static void(__thiscall *s_origLaserSet)(void *, const float *) = nullptr;
@@ -109,9 +120,9 @@ bool Sight_CopyVisualEndpoint(void *target, float *out, bool visibleBeam)
         return false;
     }
  auto *list = (IClientEntityList *)g_Game.clientEntityList;
-    IClientEntity *laser = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)s_visualLaserHandle));
-    IClientEntity *owner = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)s_visualOwnerHandle));
-    IClientEntity *expected = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)handle));
+    IClientEntity *laser = list->GetClientEntityFromHandle(HandleFromRawIndex(s_visualLaserHandle));
+    IClientEntity *owner = list->GetClientEntityFromHandle(HandleFromRawIndex(s_visualOwnerHandle));
+    IClientEntity *expected = list->GetClientEntityFromHandle(HandleFromRawIndex(handle));
     if (laser != (IClientEntity *)s_visualLaser || owner != s_visualOwner ||
         WeaponId(owner) != s_visualId || expected != target)
     {
@@ -148,11 +159,8 @@ void Sight_Reset()
 #endif
 }
 
-static int WeaponId(IClientEntity *entity)
+static int WeaponIdFromClass(ClientClass *clientClass)
 {
-    if (!entity)
-        return -1;
-    ClientClass *clientClass = entity->GetClientClass();
     const char *name = clientClass ? clientClass->GetName() : nullptr;
     if (!name || strncmp(name, "CHLVRWeapon", 11))
         return -1;
@@ -164,6 +172,25 @@ static int WeaponId(IClientEntity *entity)
             return id;
     }
     return -1;
+}
+
+static int WeaponId(IClientEntity *entity)
+{
+    if (!entity)
+        return -1;
+    ClientClass *clientClass = entity->GetClientClass();
+    if (!clientClass)
+        return -1;
+
+    // ClientClass instances are static module data; cache each class lookup per thread.
+    static thread_local ClientClass *lastClass = nullptr;
+    static thread_local int lastId = -1;
+    if (clientClass != lastClass)
+    {
+        lastId = WeaponIdFromClass(clientClass);
+        lastClass = clientClass;
+    }
+    return lastId;
 }
 
 static bool SafeAttachment(IClientEntity *entity, int attachment, float *origin, float *angles)
@@ -205,7 +232,7 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
         if (handle == 0xffffffff || attachment < 1 || !g_Game.clientEntityList)
             return false;
         auto *list = (IClientEntityList *)g_Game.clientEntityList;
-        IClientEntity *entity = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)handle));
+        IClientEntity *entity = list->GetClientEntityFromHandle(HandleFromRawIndex(handle));
         int id = WeaponId(entity);
         ConVar *enabled = Sight_Var(0, id);
 #ifdef HL2VRU_DIAG
@@ -260,7 +287,7 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
             return false;
         uint32_t laserHandle = (uint32_t)((IHandleEntity *)self)->GetRefEHandle().ToInt();
         uint32_t ownerHandle = (uint32_t)entity->GetRefEHandle().ToInt();
-        IClientEntity *laser = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)laserHandle));
+        IClientEntity *laser = list->GetClientEntityFromHandle(HandleFromRawIndex(laserHandle));
         if (ownerHandle != handle || laser != (IClientEntity *)self)
             return false;
         StoreV(out, corrected);
@@ -342,7 +369,7 @@ static bool Sight_AdjustBeam(void *beam, const float *endpoint, float *out)
  uint32_t ownerHandle = *(const uint32_t *)((const uint8_t *)beam + 0x764);
  if (ownerHandle == 0 || ownerHandle == 0xffffffff)
  return false;
- IClientEntity *owner = list->GetClientEntityFromHandle(CBaseHandle::UnsafeFromIndex((int)ownerHandle));
+ IClientEntity *owner = list->GetClientEntityFromHandle(HandleFromRawIndex(ownerHandle));
  int id = WeaponId(owner);
  ConVar *enabled = Sight_Var(0, id);
  if (!enabled || !enabled->GetBool())
@@ -383,30 +410,41 @@ static bool Sight_AdjustBeam(void *beam, const float *endpoint, float *out)
 
 void SightDetours::LaserBeam(void *self, const float *endpoint)
 {
- HookActivity::Enter();
- const float *actual = endpoint;
- float adjusted[3];
- __try
- {
- if (Sight_AdjustBeam(self, endpoint, adjusted))
- actual = adjusted;
- s_origLaserBeam(self, actual);
- float post[3];
- if (Sight_AdjustBeam(self, endpoint, post))
- {
- float *postA = (float *)((uint8_t *)self + 0x28c);
- float *postB = (float *)((uint8_t *)self + 0x334);
- for (int c = 0; c < 3; ++c)
- {
- postA[c] = post[c];
- postB[c] = post[c];
- }
- }
- }
- __finally
- {
- HookActivity::Leave();
- }
+    HookActivity::Enter();
+    const float *actual = endpoint;
+    float adjusted[3];
+    __try
+    {
+        uint32_t ownerBefore;
+        memcpy(&ownerBefore, (const uint8_t *)self + 0x764, sizeof(ownerBefore));
+        bool corrected = Sight_AdjustBeam(self, endpoint, adjusted);
+        if (corrected)
+            actual = adjusted;
+        s_origLaserBeam(self, actual);
+
+        // The original endpoint and owner are unchanged in the common case; reuse
+        // the first correction and only re-evaluate if the owner changed mid-call.
+        float post[3];
+        const float *postValue = corrected ? adjusted : nullptr;
+        uint32_t ownerAfter;
+        memcpy(&ownerAfter, (const uint8_t *)self + 0x764, sizeof(ownerAfter));
+        if (ownerAfter != ownerBefore)
+            postValue = Sight_AdjustBeam(self, endpoint, post) ? post : nullptr;
+        if (postValue)
+        {
+            float *postA = (float *)((uint8_t *)self + 0x28c);
+            float *postB = (float *)((uint8_t *)self + 0x334);
+            for (int c = 0; c < 3; ++c)
+            {
+                postA[c] = postValue[c];
+                postB[c] = postValue[c];
+            }
+        }
+    }
+    __finally
+    {
+        HookActivity::Leave();
+    }
 }
 
 static bool RelativeCallReaches(uint8_t *call, uint8_t *target)
@@ -441,7 +479,11 @@ bool Sight_Install(const ModuleInfo &client, CreateInterfaceFn)
 #else
     if (!Hook_Create(s_laserSet, (void *)SightDetours::LaserSet,
         (void **)&s_origLaserSet, "laser sight correction"))
+    {
+        if (!Hook_Remove(s_laserBeam))
+            LOGW("could not roll back beam hook after setter hook failure\n");
         return false;
+    }
     LOG("sight correction hook OK: setter=%p callers=%p/%p beam=%p call=%p\n",
         s_laserSet, s_laserSetCall1, s_laserSetCall2, s_laserBeam, s_laserBeamCall);
     return true;

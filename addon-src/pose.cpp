@@ -32,6 +32,8 @@ static ConVar hlvr_virtualstock_lock_roll("hlvr_virtualstock_lock_roll", "0", CV
 static ConVar hl2vru_pose_enable("hl2vru_pose_enable", "1", FCVAR_NONE, "Master switch for the HL2VRU weapon pose features");
 ConVar hl2vru_debug("hl2vru_debug", "0", FCVAR_NONE, "Print HL2VRU add-on diagnostics");
 static ConVar hl2vru_weapon_offsets("hl2vru_weapon_offsets", "1", CVF, "Apply HL2VRU per-weapon hand offsets");
+static ConVar hl2vru_weight_realtime_dt("hl2vru_weight_realtime_dt", "1", CVF,
+    "Client weapon pose: integrate weight and blends using measured frame time");
 
 // ---------------------------------------------------------------- state
 struct WeightState
@@ -282,6 +284,8 @@ static void PoseImpl(Ctx &c, void *hand, void *w, float *org, float *ang, float 
     WeightState &s = StateFor(c, hand);
     double now = Now();
     float dt = Clamp(GetServerFrameTime(), 0.0f, 0.1f);
+    if (!c.server && hl2vru_weight_realtime_dt.GetBool() && s.valid && s.weapon == w && s.lastTime > 0.0)
+        dt = Clamp((float)(now - s.lastTime), 0.0f, 0.1f);
 
     // ---- virtual stock / two-hand transition (HL2VRU lambda FUN_1022bd80 + FUN_1022c1b0)
     V3 shoulder;

@@ -70,4 +70,7 @@ void CHL2VRUPlugin::Unload()
         Warning("[HL2VRU] hooks remain active after failed cleanup; add-on disabled\n");
     else
         Warning("[HL2VRU] add-on unloaded; DLL retained until game restart\n");
+    // The DLL remains pinned, so registered ConVar objects stay valid for any
+    // callback that raced with hook shutdown; remove their names from ICvar now.
+    ConVar_Unregister();
 }
