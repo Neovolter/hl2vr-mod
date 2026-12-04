@@ -1,5 +1,5 @@
-HL2VRU add-on 1.0.0 final
-==========================
+HL2VRU add-on v0.0.9
+====================
 
 For the latest Half-Life 2: VR Mod, Episode One and Episode Two.
 
@@ -37,9 +37,9 @@ Build from source
 -----------------
 The source build requires Visual Studio C++ x86 tools, a Source SDK 2013 single-player
 source tree with its x86 import libraries, and MinHook 1.3.x. The SDK and MinHook are
-external dependencies; they are not vendored in this package. Run
-source-2026-11-28\\build.bat from a Developer Command Prompt, or set HL2VRU_SDK to the
-SDK's sp\\src directory and HL2VRU_MINHOOK to the MinHook checkout before running it.
+external dependencies; they are not vendored in this repository. Run build.bat from
+the repository root, or set HL2VRU_SDK to the SDK's sp/src directory and HL2VRU_MINHOOK
+to the MinHook checkout before running it.
 The script discovers Visual Studio with vswhere, defaults to addon-src (then src), and
 stops with a specific error if a required source or library is missing. Older Source
 SDK headers are detected for the compatibility shims used by this build.
@@ -55,7 +55,7 @@ In-game menu
 4. The menu does not pause gameplay. Close it before combat.
 
 The menu entry is supplied by a small resource override in
-hlvr\custom\hl2vru\resource\gamemenu.res (and the same folder for Episode One and
+hlvr/custom/hl2vru/resource/gamemenu.res (and the same folder for Episode One and
 Episode Two). It only adds the HL2VRU SETTINGS entry; the base game files are not
 changed. The installer backs up any existing file before replacing it.
 
@@ -70,8 +70,8 @@ It is intended for weapon model replacements such as Workshop item 2933406408.
    lower). Range: -5 to +5 degrees.
    "Move beam left" and "Move beam higher" are extra 0 to 5 degree offsets applied on top
    of the values above, so the beam can be moved left or higher without negative numbers.
-3. Enable correction, choose Apply weapon, check the physical reticle in VR, then press
-   Apply in the menu to save and close.
+3. Enable correction and choose Apply weapon. The correction is live while this menu
+   remains open, so tune as needed, then press the menu's Apply once to save and close.
 4. Reset the selected weapon before switching to a vanilla or differently aligned model.
 
 All 30 weapon slots start disabled at zero. No Workshop-derived correction is silently
@@ -80,8 +80,8 @@ applied to vanilla weapons. Weapons without a compatible visible laser are uncha
 Manual settings
 ---------------
 The settings files are created for HL2VR, Episode One and Episode Two:
-...\Half-Life 2 VR\<hlvr|episodicvr|ep2vr>\cfg\hl2vru_settings.cfg
-...\Half-Life 2 VR\<hlvr|episodicvr|ep2vr>\cfg\hl2vru_wofs.cfg
+.../Half-Life 2 VR/<hlvr|episodicvr|ep2vr>/cfg/hl2vru_settings.cfg
+.../Half-Life 2 VR/<hlvr|episodicvr|ep2vr>/cfg/hl2vru_wofs.cfg
 
 The menu is preferred because it validates entries and preserves all weapon offsets.
 Restart after editing the file manually.

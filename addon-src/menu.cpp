@@ -1203,14 +1203,14 @@ public:
         SetCloseButtonVisible(false);
         SetMinimizeButtonVisible(false);
         SetMaximizeButtonVisible(false);
-        SetOKButtonText("Apply");
+        SetOKButtonVisible(false);
+        SetApplyButtonText("Apply");
         SetCancelButtonText("Cancel");
-        SetApplyButtonVisible(false);
+        SetApplyButtonVisible(true);
         GetPropertySheet()->SetKBNavigationEnabled(true);
         GetPropertySheet()->SetBgColor(kMenuBackground);
-        StyleButton(dynamic_cast<vgui::Button *>(FindChildByName("OKButton")));
-        StyleButton(dynamic_cast<vgui::Button *>(FindChildByName("CancelButton")));
         StyleButton(dynamic_cast<vgui::Button *>(FindChildByName("ApplyButton")));
+        StyleButton(dynamic_cast<vgui::Button *>(FindChildByName("CancelButton")));
 
         auto *general = new SettingsPage(GetPropertySheet(), "GeneralPage", "General");
         general->AddBool("Enable HL2VRU pose features", "hl2vru_pose_enable", m_refresh);
@@ -1285,6 +1285,14 @@ public:
     void PerformLayout() override
     {
         vgui::PropertyDialog::PerformLayout();
+        // The game can reshow PropertyDialog's default OK/Save button during layout.
+        // Keep the settings UI limited to its explicit Apply and Cancel actions.
+        if (vgui::Panel *button = FindChildByName("OKButton", true))
+            button->SetVisible(false);
+        if (vgui::Panel *button = FindChildByName("ApplyButton", true))
+            button->SetVisible(true);
+        if (vgui::Panel *button = FindChildByName("CancelButton", true))
+            button->SetVisible(true);
         // Modern HL2VR exposes a tab-font setter; older SDKs retain the engine's tab font.
 #ifndef HL2VRU_LEGACY_SDK
         if (vgui::HFont tabFont = MenuFont(false); tabFont != vgui::INVALID_FONT)
@@ -1399,10 +1407,8 @@ protected:
                 panel->RequestFocus();
             return;
         case KEY_F8:
-            if (vgui::Panel *panel = FindChildByName("ApplyButton", true)) panel->RequestFocus();
-            return;
         case KEY_F9:
-            if (vgui::Panel *panel = FindChildByName("OKButton", true)) panel->RequestFocus();
+            if (vgui::Panel *panel = FindChildByName("ApplyButton", true)) panel->RequestFocus();
             return;
         case KEY_F10:
             if (vgui::Panel *panel = FindChildByName("CancelButton", true)) panel->RequestFocus();

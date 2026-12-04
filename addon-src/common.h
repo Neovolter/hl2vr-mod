@@ -1,5 +1,5 @@
 #pragma once
-#define HL2VRU_ADDON_VERSION "1.0.0"
+#define HL2VRU_ADDON_VERSION "0.0.9"
 
 #include "tier1/convar.h"
 #include "tier1/tier1.h"

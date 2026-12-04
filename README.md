@@ -1,188 +1,57 @@
-# This mod was inspired by Vittorioromeo's HL2VR Unleashed (https://github.com/vittorioromeo/HL2VRU) 
+# HL2VRU 0.0.9
 
-# ==========================
+An independent add-on for the 2026 versions of Half-Life 2: VR Mod, Episode One, and Episode Two, inspired by [HL2VR Unleashed](https://github.com/vittorioromeo/HL2VRU).
 
-# 
+## Features
 
-# For the 2026 year version of Half-Life 2: VR Mod, Episode One and Episode Two.
+- Weapon weight simulation, per-weapon hand offsets, and a steadier virtual stock.
+- Smooth second-hand transitions, grip holstering, and universal melee while preserving normal crowbar melee.
+- RPG support-grip aiming and weapon pose lock to the virtual camera while moving.
+- Restored revolver recoil and a tracer that starts at the visible muzzle.
+- Optional per-weapon physical sight / visible-laser alignment. This does not add an on-screen crosshair or alter firing and hit locations.
+- In-game settings menu available from the main/pause menu or `hl2vru_menu`.
 
-# 
+The add-on is designed to leave the game's existing files, Steam Frame update, DXVK, foveated rendering, Workshop items, and Anniversary setup intact.
 
-# What it does
+## Install / update / uninstall
 
-# \------------
+1. Close the game.
+2. Run `INSTALL.bat` to install or update. Existing `hl2vru_settings.cfg` and `hl2vru_wofs.cfg` files (including custom weapon offsets) are preserved; replaced add-on files are backed up under `%TEMP%`.
+3. Run `UNINSTALL.bat` to remove the add-on. Settings files are kept.
+4. After `plugin_unload hl2vru`, restart the game before loading the add-on again.
 
-# \- Keeps the original HL2VR game files, Steam Frame update, DXVK, foveated rendering,
+## In-game menu
 
-# &#x20; crossbow scope, Workshop items and Anniversary setup intact.
+Choose **HL2VRU SETTINGS** from the main or pause menu, or bind a key with `bind F7 hl2vru_menu`. Changes are live. **Apply** saves and closes the menu; **Cancel** restores the values from when the menu was opened. There is no separate Save button. The menu does not pause gameplay.
 
-# \- Restores the Unleashed features on top:
+The menu entry is installed as a small resource override under `hlvr/custom/hl2vru/resource/gamemenu.res` (and the corresponding Episode One and Episode Two folders). Base game files are not replaced; any existing override is backed up by the installer.
 
-# &#x20;   \* Weapon Weight Simulation: heavy weapons resist fast swings and turns; two hands help.
+## Physical sight / laser alignment
 
-# &#x20;   \* Virtual Stock: steadier two-handed aiming near your shoulder.
+Use this only when a weapon model's physical reticle and visible laser do not line up, for example with a replacement weapon model. Select the weapon in **Sight / Laser**, adjust the angles in small increments (typically 0.1 degrees), enable correction, and choose **Apply weapon**. The adjustment is live while the menu stays open, so tune as needed and press the menu's **Apply** once to save and close. Reset that weapon's correction before switching back to a differently aligned model.
 
-# &#x20;   \* Per-weapon hand positions and the RPG support-grip aim.
+All 30 weapon slots start disabled at zero. No Workshop-derived correction is silently applied to vanilla weapons. Weapons without a compatible visible laser are unchanged.
 
-# &#x20;   \* Smooth second-hand grab and release transitions.
+## Build from source
 
-# &#x20;   \* Grip-Holster: release grip to put the weapon away; press grip to take it back.
+The source build requires Visual Studio C++ x86 tools, a Source SDK 2013 single-player source tree with x86 import libraries, and MinHook 1.3.x. These are external dependencies and are not vendored in this repository. Run `build.bat` from the repository root (or set `HL2VRU_SDK` to the SDK's `sp/src` directory and `HL2VRU_MINHOOK` to the MinHook checkout). The script discovers Visual Studio with `vswhere` and reports missing sources, headers, or libraries.
 
-# &#x20;   \* Universal Melee: hit with any weapon or bare hands; the crowbar keeps normal HL2VR melee.
+## Manual settings
 
-# &#x20;   \* Revolver fixes: restores the strong .357 kick and starts its bullet tracer at the
+The configuration files are stored under each game's `cfg` folder:
 
-# &#x20;     visible muzzle instead of a few units to the side.
+- `Half-Life 2 VR/hlvr/cfg/hl2vru_settings.cfg`
+- `Half-Life 2 VR/hlvr/cfg/hl2vru_wofs.cfg`
+- Use `episodicvr` or `ep2vr` in place of `hlvr` for Episode One or Episode Two.
 
-# \- Adds an in-game settings menu, reachable from "HL2VRU SETTINGS" in the main menu
+The menu validates values and preserves all weapon offsets. Restart the game after editing a file manually.
 
-# &#x20; and the pause menu, with high-contrast readable text.
+## Not ported from HL2VRU v0.0.7
 
-# \- Keeps the held weapon locked to the virtual camera when you jump or step, so it no
+This is an independent re-implementation for the 2026 game versions. It does not include Dual Wielding, Physical Jumping, difficulty tweaks, custom pistol/.357/shotgun ironsight textures, the v0.0.7-specific .357 trigger-speed change, or the Episode Two White Forest crash workaround. The similarly named `hlvr_virtualstock_lock_roll` option has not been independently verified for parity with v0.0.7. The current base game may already contain some upstream fixes; this add-on does not claim to re-implement them.
 
-# &#x20; longer lags behind, jumps ahead, or snaps back into place.
+Do not extract HL2VRU v0.0.7 over the 2026 game; it replaces files built for an older HL2VR version. Steam's Verify Integrity does not remove extra loose files. The add-on logs `client.dll` / `server.dll` PE fingerprints and `steam.inf` build identifiers; include those lines in bug reports.
 
-# \- Adds optional per-weapon physical sight / visible-laser alignment. It does not add an
+## Quick VR check
 
-# &#x20; on-screen crosshair and does not change firing or hit locations. The revolver tracer
-
-# &#x20; correction is a separate fix and is on by default.
-
-# 
-
-# Install / update / uninstall
-
-# \-----------------------------
-
-# \- Close the game first.
-
-# \- To install or update, double-click INSTALL.bat.
-
-# \- Existing hl2vru\_settings.cfg and hl2vru\_wofs.cfg files are kept, including your custom
-
-# &#x20; 180 weapon-offset values. A backup of replaced add-on files is created in %TEMP%.
-
-# \- To remove this build, double-click UNINSTALL.bat. Your settings files are kept.
-
-# \- After plugin\_unload hl2vru, restart the game before loading the add-on again.
-
-# 
-
-# In-game menu
-
-# \------------
-
-# 1\. In the main menu or the pause menu, choose "HL2VRU SETTINGS".
-
-# &#x20;  You can also bind a key: bind F7 hl2vru\_menu
-
-# 2\. Use the tabs: General, Weight, Virtual Stock, Grip / Melee, Sight / Laser,
-
-# &#x20;  Weapon Offsets and Diagnostics.
-
-# 3\. Changes are live. Apply saves them without closing; Save saves and closes; Cancel
-
-# &#x20;  restores the values from when the menu was opened.
-
-# 4\. The menu does not pause gameplay. Close it before combat.
-
-# 
-
-# The menu entry is supplied by a small resource override in
-
-# hlvr\\custom\\hl2vru\\resource\\gamemenu.res (and the same folder for Episode One and
-
-# Episode Two). It only adds the HL2VRU SETTINGS entry; the base game files are not
-
-# changed. The installer backs up any existing file before replacing it.
-
-# 
-
-# Physical sight / laser alignment
-
-# \--------------------------------
-
-# Use this only when a weapon model's physical reticle and visible laser do not line up.
-
-# It is intended for weapon model replacements such as Workshop item 2933406408.
-
-# 
-
-# 1\. Open Sight / Laser and select the weapon.
-
-# 2\. Enter small angles, normally 0.1 degree at a time. Positive "Turn beam right" moves
-
-# &#x20;  the visible laser right (negative = left); positive "Raise beam" moves it up (negative =
-
-# &#x20;  lower). Range: -5 to +5 degrees.
-
-# &#x20;  "Move beam left" and "Move beam higher" are extra 0 to 5 degree offsets applied on top
-
-# &#x20;  of the values above, so the beam can be moved left or higher without negative numbers.
-
-# 3\. Enable correction, choose Apply weapon, check the physical reticle in VR, then save.
-
-# 4\. Reset the selected weapon before switching to a vanilla or differently aligned model.
-
-# 
-
-# All 30 weapon slots start disabled at zero. No Workshop-derived correction is silently
-
-# applied to vanilla weapons. Weapons without a compatible visible laser are unchanged.
-
-# 
-
-# Manual settings
-
-# \---------------
-
-# The settings files are created for HL2VR, Episode One and Episode Two:
-
-# ...\\Half-Life 2 VR\\<hlvr|episodicvr|ep2vr>\\cfg\\hl2vru\_settings.cfg
-
-# ...\\Half-Life 2 VR\\<hlvr|episodicvr|ep2vr>\\cfg\\hl2vru\_wofs.cfg
-
-# 
-
-# The menu is preferred because it validates entries and preserves all weapon offsets.
-
-# Restart after editing the file manually.
-
-# 
-
-# Quick VR test
-
-# \-------------
-
-# 1\. Start HL2VR from Steam and load a save with weapons.
-
-# 2\. Pistol / revolver should feel almost normal.
-
-# 3\. Shotgun, AR2, RPG and gravity gun should lag slightly behind fast hand movement.
-
-# &#x20;  Holding with two hands should make them feel lighter and steadier.
-
-# 4\. Two-handed aiming near the shoulder should feel steadier.
-
-# 5\. RPG aim should follow the forward support grip.
-
-# 6\. The revolver should kick strongly and its bullet line should begin at the muzzle.
-
-# 7\. Test Episode One and Episode Two the same way.
-
-# 8\. For a replacement weapon with misaligned sights, adjust only that weapon in Sight / Laser.
-
-# 
-
-# Performance note
-
-# \----------------
-
-# The candidate removes repeated per-pose class-name lookups and redundant work without
-
-# reducing pose fidelity, physics quality, visuals, sweep/trace behavior or VR comfort.
-
-# No specific FPS increase is claimed.
-
-# 
-
+Load a save with weapons and check weight response, two-handed aiming, RPG support-grip aim, revolver recoil and muzzle-aligned tracer, and sight/laser adjustment on a compatible replacement model. Repeat in Episode One and Episode Two. These are suggested manual checks, not claims that runtime testing has been performed.
