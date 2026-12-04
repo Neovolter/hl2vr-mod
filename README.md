@@ -1,10 +1,10 @@
-# HL2VRU add-on 1.0.0 final
+# This mod was inspired by Vittorioromeo's HL2VR Unleashed (https://github.com/vittorioromeo/HL2VRU) 
 
 # ==========================
 
 # 
 
-# For the latest Half-Life 2: VR Mod, Episode One and Episode Two.
+# For the 2026 year version of Half-Life 2: VR Mod, Episode One and Episode Two.
 
 # 
 
