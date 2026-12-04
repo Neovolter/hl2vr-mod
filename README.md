@@ -1,4 +1,4 @@
-# HL2VRU 0.0.9
+# HL2VRU Remake 
 
 An independent add-on for the 2026 versions of Half-Life 2: VR Mod, Episode One, and Episode Two, inspired by [HL2VR Unleashed](https://github.com/vittorioromeo/HL2VRU).
 
