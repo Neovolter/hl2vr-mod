@@ -33,9 +33,25 @@ typedef void(__cdecl *FxTracerFn)(float *, void *);
 static ParseFn s_origParse[2] = { nullptr, nullptr };
 static void **s_parseVtable[2] = { nullptr, nullptr };
 static DWORD s_parseProtect[2] = { 0, 0 };
-static MuzzleFn s_origMuzzle = nullptr;
 static AttachOriginFn s_attachOrigin = nullptr;
 static FxTracerFn s_origFxTracer = nullptr;
+
+// Player weapons whose muzzle flash starts a shot. Each one gets its own hook so
+// the recoil kick knows which weapon fired.
+struct MuzzleTarget
+{
+    const char *name;
+    int weaponId;
+};
+static const MuzzleTarget s_muzzleTargets[] = {
+    { "MuzzleFlash_357_Player", 1 },
+    { "MuzzleFlash_Pistol_Player", 22 },
+    { "MuzzleFlash_SMG1_Player", 27 },
+    { "MuzzleFlash_Shotgun_Player", 25 },
+    { "MuzzleFlash_Combine_Player", 4 },
+};
+enum { kMuzzleCount = sizeof(s_muzzleTargets) / sizeof(s_muzzleTargets[0]) };
+static MuzzleFn s_origMuzzle[kMuzzleCount] = {};
 
 // One-shot muzzle sample used to identify the matching local-player tracer.
 static float s_muzzleOrigin[3] = { 0, 0, 0 };
@@ -197,39 +213,60 @@ struct ParserDetours
     }
 };
 
-static void __fastcall Det_MuzzleFlash(void *self, void *edx, int entity, int attachment)
+static void MuzzleCommon(MuzzleFn orig, int weaponId, void *self, void *edx, int entity, int attachment)
 {
     HookActivity::Enter();
     __try
     {
-        if (s_origMuzzle)
-            s_origMuzzle(self, edx, entity, attachment);
+        if (orig)
+            orig(self, edx, entity, attachment);
 
-#ifdef HL2VRU_DIAG
-        if (s_tracerDebug.GetBool())
-            LOG("tracer: muzzle call entity=%d attach=%d self=%p\n", entity, attachment, self);
-#endif
-        if (s_attachOrigin && s_tracerFix.GetBool())
+        if (!s_attachOrigin)
+            return;
+
+        float origin[3], angles[3];
+        if (!s_attachOrigin(entity, attachment, origin, angles))
+            return;
+
+        // The .357 tracer fix matches the tracer to this muzzle sample; other
+        // weapons keep the stock tracer.
+        if (weaponId == 1)
         {
-            float origin[3], angles[3];
-            if (s_attachOrigin(entity, attachment, origin, angles))
-            {
-                s_muzzleOrigin[0] = origin[0];
-                s_muzzleOrigin[1] = origin[1];
-                s_muzzleOrigin[2] = origin[2];
-                s_muzzleTick = GetTickCount64();
-                s_muzzleAttachment = attachment;
-                if (s_tracerDebug.GetBool())
-                    LOG("tracer: muzzle entity=%d attach=%d origin=%.2f %.2f %.2f\n",
-                        entity, attachment, origin[0], origin[1], origin[2]);
-            }
+            s_muzzleOrigin[0] = origin[0];
+            s_muzzleOrigin[1] = origin[1];
+            s_muzzleOrigin[2] = origin[2];
+            s_muzzleTick = GetTickCount64();
+            s_muzzleAttachment = attachment;
         }
+
+        // The shot just left the muzzle: kick the aim from here.
+        // (The recoil kick itself is triggered from the player-tracer hook, which
+        // is the one code path every player weapon goes through.)
+
+        if (s_tracerDebug.GetBool())
+            LOG("tracer: muzzle weapon=%d entity=%d attach=%d origin=%.2f %.2f %.2f\n",
+                weaponId, entity, attachment, origin[0], origin[1], origin[2]);
     }
     __finally
     {
         HookActivity::Leave();
     }
 }
+
+static void __fastcall Muzzle0(void *self, void *edx, int entity, int attachment)
+{ MuzzleCommon(s_origMuzzle[0], s_muzzleTargets[0].weaponId, self, edx, entity, attachment); }
+static void __fastcall Muzzle1(void *self, void *edx, int entity, int attachment)
+{ MuzzleCommon(s_origMuzzle[1], s_muzzleTargets[1].weaponId, self, edx, entity, attachment); }
+static void __fastcall Muzzle2(void *self, void *edx, int entity, int attachment)
+{ MuzzleCommon(s_origMuzzle[2], s_muzzleTargets[2].weaponId, self, edx, entity, attachment); }
+static void __fastcall Muzzle3(void *self, void *edx, int entity, int attachment)
+{ MuzzleCommon(s_origMuzzle[3], s_muzzleTargets[3].weaponId, self, edx, entity, attachment); }
+static void __fastcall Muzzle4(void *self, void *edx, int entity, int attachment)
+{ MuzzleCommon(s_origMuzzle[4], s_muzzleTargets[4].weaponId, self, edx, entity, attachment); }
+
+static void *s_muzzleThunk[kMuzzleCount] = {
+    (void *)Muzzle0, (void *)Muzzle1, (void *)Muzzle2, (void *)Muzzle3, (void *)Muzzle4
+};
 
 static void __cdecl Det_FxPlayerTracer(float *start, void *event)
 {
@@ -251,6 +288,10 @@ static void __cdecl Det_FxPlayerTracer(float *start, void *event)
         float dz = before[2] - s_muzzleOrigin[2];
         bool isNear = dx * dx + dy * dy + dz * dz < 18.0f * 18.0f;
         bool match = fresh && isNear;
+
+        // Every local bullet spawns exactly one player tracer, so this is the
+        // reliable "a shot was fired" event for all weapons.
+        Recoil_NotifyShot(Recoil_CurrentWeapon(), before);
 
         if (match && s_tracerFix.GetBool())
         {
@@ -376,24 +417,40 @@ bool Fixes_Install(const ModuleInfo &client, const ModuleInfo &server)
         "51 8B CC 89 01 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B C8 85 C9 0F 84 ?? ?? ?? ?? "
         "8B 01 8D 55 E8 52 8D 55 F4 52 FF 75 0C FF 90 94 00 00 00";
     s_attachOrigin = (AttachOriginFn)FindUnique(client, sigAttachOrigin);
-    uint8_t *muzzle = s_attachOrigin
-        ? FindFunctionByString(client, "MuzzleFlash_357_Player") : nullptr;
-    if (muzzle && !HasCallTo(muzzle, (uint8_t *)s_attachOrigin, 0x1000))
-        muzzle = nullptr;
     uint8_t *fxTracer = FindFunctionByString(client, "FX_PlayerTracer");
-    if (s_attachOrigin && muzzle && fxTracer)
+    if (s_attachOrigin && fxTracer)
     {
-        bool h1 = Hook_Create(muzzle, (void *)Det_MuzzleFlash, (void **)&s_origMuzzle,
-                              "revolver muzzle flash");
+        int hooked = 0;
+        for (int i = 0; i < kMuzzleCount; ++i)
+        {
+            uint8_t *muzzle = FindFunctionByString(client, s_muzzleTargets[i].name);
+            if (!muzzle)
+            {
+                LOG("muzzle hook: %s not present in this build\n", s_muzzleTargets[i].name);
+                continue;
+            }
+            if (!HasCallTo(muzzle, (uint8_t *)s_attachOrigin, 0x1000))
+            {
+                LOGW("muzzle hook: %s does not use the muzzle attachment helper - skipped\n",
+                     s_muzzleTargets[i].name);
+                continue;
+            }
+            if (Hook_Create(muzzle, s_muzzleThunk[i], (void **)&s_origMuzzle[i],
+                            s_muzzleTargets[i].name))
+                hooked++;
+            else
+                LOGW("muzzle hook: could not hook %s\n", s_muzzleTargets[i].name);
+        }
         bool h2 = Hook_Create(fxTracer, (void *)Det_FxPlayerTracer, (void **)&s_origFxTracer,
                               "player tracer");
-        LOG("revolver tracer hook %s\n", h1 && h2 ? "OK" : "FAILED");
-        ok &= h1 && h2;
+        LOG("player muzzle hooks %d/%d, tracer hook %s\n", hooked, (int)kMuzzleCount,
+            h2 ? "OK" : "FAILED");
+        ok &= hooked > 0 && h2;
     }
     else
     {
-        LOGW("revolver tracer code not recognised (attach=%p muzzle=%p tracer=%p) - fix unavailable\n",
-             (void *)s_attachOrigin, (void *)muzzle, (void *)fxTracer);
+        LOGW("muzzle/tracer code not recognised (attach=%p tracer=%p) - fixes unavailable\n",
+             (void *)s_attachOrigin, (void *)fxTracer);
     }
     return ok;
 }

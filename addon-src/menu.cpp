@@ -943,7 +943,8 @@ static const char *s_settingNames[] = {
     "hlvr_virtualstock_max_shoulder_dist", "hlvr_virtualstock_lock_roll", "hlvr_control_grip_holster_mode",
     "hlvr_allow_generic_melee", "sk_plr_dmg_melee_generic", "hl2vru_melee_speed_hand",
     "hl2vru_melee_speed_weapon", "hl2vru_melee_speed_controller",
-    "hl2vru_recoil_357_vmin", "hl2vru_recoil_357_vmax", "hl2vru_weight_realtime_dt"
+    "hl2vru_recoil_357_vmin", "hl2vru_recoil_357_vmax", "hl2vru_weight_realtime_dt",
+    "hl2vru_recoil_kick", "hl2vru_recoil_kick_pitch", "hl2vru_recoil_kick_yaw", "hl2vru_recoil_kick_ms"
 };
 
 static std::vector<SavedValue> CaptureValues()
@@ -1219,6 +1220,8 @@ public:
         general->AddBool("Enable HL2VRU pose features", "hl2vru_pose_enable", m_refresh);
         general->AddBool("Apply per-weapon hand offsets", "hl2vru_weapon_offsets", m_refresh);
         general->AddBool("Restore revolver recoil", "hl2vru_recoil_restore", m_refresh);
+        general->AddBool("Physical recoil kick", "hl2vru_recoil_kick", m_refresh);
+        general->AddSlider("Recoil kick strength (deg)", "hl2vru_recoil_kick_pitch", 0.0f, 15.0f, 0.1f, m_refresh);
         general->AddBool("Align revolver tracer", "hl2vru_tracer_fix", m_refresh);
         general->AddInfo("Open this menu from the main or pause menu, or with hl2vru_menu. Changes are live; Apply saves and closes.\nRevolver fixes take effect on the next shot / weapon pickup.\nCancel restores the values from when this menu was opened.");
         general->AddDefaultsButton();

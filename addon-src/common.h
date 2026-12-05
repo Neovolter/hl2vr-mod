@@ -10,6 +10,7 @@
 #include "vmath.h"
 #include "aim.h"
 #include "menu.h"
+#include "recoil.h"
 
 // add-on lifecycle (addon.cpp)
 bool Addon_Init(CreateInterfaceFn engineFactory, CreateInterfaceFn serverFactory);

@@ -234,6 +234,7 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
         auto *list = (IClientEntityList *)g_Game.clientEntityList;
         IClientEntity *entity = list->GetClientEntityFromHandle(HandleFromRawIndex(handle));
         int id = WeaponId(entity);
+        Recoil_SetCurrentWeapon(id);
         ConVar *enabled = Sight_Var(0, id);
 #ifdef HL2VRU_DIAG
         bool probeEnabled = enabled && enabled->GetBool();
@@ -254,6 +255,7 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
 #endif
         if (!enabled || !enabled->GetBool())
             return false;
+        static bool warned[30] = {};
         // right/up are signed (negative = left/lower). left/higher are unsigned
         // magnitudes (0..5) that move the beam further left and higher.
         auto field = [id](int f, float lo, float hi) {
@@ -265,6 +267,13 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
         float up = field(2, -5.0f, 5.0f) + field(4, 0.0f, 5.0f);
         if (fabsf(right) < 0.0001f && fabsf(up) < 0.0001f)
             return false;
+        if (!warned[id])
+        {
+            warned[id] = true;
+            LOGW("sight: weapon id=%d has a deliberate laser offset (left/right %.2f deg, up %.2f deg); "
+                 "the beam no longer follows the barrel. Set hl2vru_sight_*_%d to 0 for a barrel-aligned beam\n",
+                 id, right, up, id);
+        }
 
         float origin[3] = {}, angles[3] = {};
         if (!SafeAttachment(entity, attachment, origin, angles))
@@ -341,17 +350,24 @@ public:
 void SightDetours::LaserSet(void *self, const float *endpoint)
 {
     HookActivity::Enter();
-    const float *actual = endpoint;
     float adjusted[3];
     __try
     {
         uintptr_t caller = (uintptr_t)_ReturnAddress();
-        if (Sight_AdjustEndpoint(self, endpoint, adjusted, caller))
-            actual = adjusted;
-        else if (s_laserSetCall2 && caller == (uintptr_t)s_laserSetCall2 + 5 &&
-                 Sight_CopyVisualEndpoint(self, adjusted, false))
-            actual = adjusted;
-        s_origLaserSet(self, actual);
+        bool corrected = Sight_AdjustEndpoint(self, endpoint, adjusted, caller);
+        if (!corrected && s_laserSetCall2 && caller == (uintptr_t)s_laserSetCall2 + 5 &&
+            Sight_CopyVisualEndpoint(self, adjusted, false))
+            corrected = true;
+        if (!corrected)
+        {
+            adjusted[0] = endpoint[0];
+            adjusted[1] = endpoint[1];
+            adjusted[2] = endpoint[2];
+        }
+        // Physical muzzle kick: the dot - and therefore the shot - rises for a
+        // moment after firing, then settles back on target.
+        bool kicked = Recoil_AdjustEndpoint(adjusted);
+        s_origLaserSet(self, (corrected || kicked) ? adjusted : endpoint);
     }
     __finally
     {
@@ -371,6 +387,7 @@ static bool Sight_AdjustBeam(void *beam, const float *endpoint, float *out)
  return false;
  IClientEntity *owner = list->GetClientEntityFromHandle(HandleFromRawIndex(ownerHandle));
  int id = WeaponId(owner);
+ Recoil_SetCurrentWeapon(id);
  ConVar *enabled = Sight_Var(0, id);
  if (!enabled || !enabled->GetBool())
  return false;
@@ -418,7 +435,15 @@ void SightDetours::LaserBeam(void *self, const float *endpoint)
         uint32_t ownerBefore;
         memcpy(&ownerBefore, (const uint8_t *)self + 0x764, sizeof(ownerBefore));
         bool corrected = Sight_AdjustBeam(self, endpoint, adjusted);
-        if (corrected)
+        if (!corrected)
+        {
+            adjusted[0] = endpoint[0];
+            adjusted[1] = endpoint[1];
+            adjusted[2] = endpoint[2];
+        }
+        // Keep the drawn beam in step with the kicked dot.
+        bool kicked = Recoil_AdjustEndpoint(adjusted);
+        if (corrected || kicked)
             actual = adjusted;
         s_origLaserBeam(self, actual);
 
@@ -429,7 +454,11 @@ void SightDetours::LaserBeam(void *self, const float *endpoint)
         uint32_t ownerAfter;
         memcpy(&ownerAfter, (const uint8_t *)self + 0x764, sizeof(ownerAfter));
         if (ownerAfter != ownerBefore)
+        {
             postValue = Sight_AdjustBeam(self, endpoint, post) ? post : nullptr;
+            if (postValue)
+                Recoil_AdjustEndpoint(post);
+        }
         if (postValue)
         {
             float *postA = (float *)((uint8_t *)self + 0x28c);

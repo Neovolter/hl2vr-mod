@@ -231,7 +231,11 @@ void AimDetours::LaserSet(void *self, const float *endpoint)
         bool corrected = Sight_AdjustEndpoint(self, endpoint, adjusted, caller);
         if (!corrected && targetCaller && caller == (uintptr_t)s_laserSetCall2 + 5)
             corrected = Sight_CopyVisualEndpoint(self, adjusted, false);
-        const float *actual = corrected ? adjusted : endpoint;
+        if (!corrected)
+            Copy3(adjusted, endpoint);
+        // Muzzle kick: rotate the dot (and therefore the shot) up for a moment.
+        bool kicked = Recoil_AdjustEndpoint(adjusted);
+        const float *actual = (corrected || kicked) ? adjusted : endpoint;
         s_origLaserSet(self, actual);
         if (!targetCaller)
             return;

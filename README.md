@@ -7,7 +7,7 @@ An independent add-on for the 2026 versions of Half-Life 2: VR Mod, Episode One,
 - Weapon weight simulation, per-weapon hand offsets, and a steadier virtual stock.
 - Smooth second-hand transitions, grip holstering, and universal melee while preserving normal crowbar melee.
 - RPG support-grip aiming and weapon pose lock to the virtual camera while moving.
-- Restored revolver recoil and a tracer that starts at the visible muzzle.
+- Restored revolver recoil, a physical muzzle kick that lifts the aim (and the laser dot) when a shot leaves the barrel and settles back (`hl2vru_recoil_kick*`), and a tracer that starts at the visible muzzle.
 - Optional per-weapon physical sight / visible-laser alignment. This does not add an on-screen crosshair or alter firing and hit locations.
 - In-game settings menu available from the main/pause menu or `hl2vru_menu`.
 
@@ -28,7 +28,7 @@ The menu entry is supplied by a `gamemenu.res` resource override under each game
 
 ## Physical sight / laser alignment
 
-Use this only when a weapon model's physical reticle and visible laser do not line up, for example with a replacement weapon model. Select the weapon in **Sight / Laser**, adjust the angles in small increments (typically 0.1 degrees), enable correction, and choose **Apply weapon**. The adjustment is live while the menu stays open, so tune as needed and press the menu's **Apply** once to save and close. Reset that weapon's correction before switching back to a differently aligned model.
+With the stock models the beam already runs along the barrel, so every offset starts at 0 and the add-on logs a warning if a non-zero offset is applied. Use this only when a weapon model's physical reticle and visible laser do not line up, for example with a replacement weapon model. Select the weapon in **Sight / Laser**, adjust the angles in small increments (typically 0.1 degrees), enable correction, and choose **Apply weapon**. The adjustment is live while the menu stays open, so tune as needed and press the menu's **Apply** once to save and close. Reset that weapon's correction before switching back to a differently aligned model.
 
 All 30 weapon slots start disabled at zero. No Workshop-derived correction is silently applied to vanilla weapons. Weapons without a compatible visible laser are unchanged.
 

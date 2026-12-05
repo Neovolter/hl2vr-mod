@@ -166,6 +166,7 @@ bool Addon_Init(CreateInterfaceFn engineFactory, CreateInterfaceFn serverFactory
 
     Wofs_Register();
     Sight_Register();
+    Recoil_Register();
 
     if (!s_client.Load("client.dll") || !s_server.Load("server.dll"))
     {
@@ -253,6 +254,7 @@ void Addon_Pause()
     Sight_Reset();
     Fixes_Reset();
     Pose_Reset();
+    Recoil_Reset();
 }
 void Addon_UnPause()
 {
@@ -278,6 +280,7 @@ void Addon_LevelInit(const char *map)
     Sight_Reset();
     Fixes_Reset();
     Pose_Reset();
+    Recoil_Reset();
     SvFeat_Reset();
 }
 
