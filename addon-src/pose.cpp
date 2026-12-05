@@ -270,6 +270,25 @@ static WeightState &StateFor(Ctx &c, void *hand)
     return c.st[0];
 }
 
+// Apply the original .357 punch to the visible client-side weapon pose.
+// Source pitch is positive downward, so a positive recoil pitch lowers the
+// pitch value and raises the muzzle. The lag state is intentionally left
+// untouched, so weight simulation does not smooth away the impulse.
+static void Apply357PoseRecoil(Ctx &c, int id, float *outAng)
+{
+    if (c.server || id != 1 || Recoil_CurrentWeapon() != id)
+        return;
+    float pitch = 0.0f, yaw = 0.0f;
+    Recoil_CurrentAngles(pitch, yaw);
+    if (fabsf(pitch) < 0.001f && fabsf(yaw) < 0.001f)
+        return;
+    float ang[3];
+    StoreV(ang, LoadV(outAng));
+    ang[0] -= pitch;
+    ang[1] += yaw;
+    StoreV(outAng, LoadV(ang));
+}
+
 // ---------------------------------------------------------------- main pose hook body
 static void PoseImpl(Ctx &c, void *hand, void *w, float *org, float *ang, float *off, float *outPos, float *outAng)
 {
@@ -377,6 +396,7 @@ static void PoseImpl(Ctx &c, void *hand, void *w, float *org, float *ang, float 
         StoreV(s.vel, v3(0, 0, 0));
         StoreV(s.acc, v3(0, 0, 0));
         StoreV(s.ang, LoadV(outAng));
+        Apply357PoseRecoil(c, id, outAng);
         return;
     }
     WeightParams wp = WeightParamsFor(e, twoHFlag);
@@ -396,6 +416,7 @@ static void PoseImpl(Ctx &c, void *hand, void *w, float *org, float *ang, float 
     }
     StoreV(outPos, LoadV(org) + LoadV(s.pos));
     StoreV(outAng, LoadV(s.ang));
+    Apply357PoseRecoil(c, id, outAng);
 }
 
 static int SehFilter(Ctx &c, unsigned code)

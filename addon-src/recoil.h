@@ -3,9 +3,10 @@
 // Physical recoil kick for the local player's weapons (recoil.cpp).
 //
 // HL2VR removes the stock view punch in VR, so a shot currently has no visible
-// effect on where the weapon points. This module adds a short, decaying angular
-// kick that is applied to the laser endpoint, i.e. to the ray the game fires
-// along, so the dot jumps exactly like a real weapon's muzzle would.
+// effect on where the weapon points. This module adds an angular kick that is
+// applied to the laser endpoint, i.e. to the ray the game fires along. The
+// .357 uses the original HL2 ViewPunch impulse and damped-spring recovery;
+// other weapons retain the shorter configurable kick.
 
 void Recoil_Register();
 void Recoil_Reset();
