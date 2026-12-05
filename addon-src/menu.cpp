@@ -334,6 +334,7 @@ public:
         StyleLabel(m_info, Color(185, 192, 203, 255));
         m_info->SetPos(0, 380);
         m_info->SetSize(760, 76);
+        m_info->SetWrap(true);
     }
 
     void AddDefaultsButton()
@@ -433,6 +434,8 @@ protected:
                 row->SetSize(isValue ? 100 : 250, 26);
             }
         }
+        if (m_info)
+            m_info->SetBounds(0, y + 8, max(1, GetWide() - 10), max(32, GetTall() - y - 16));
     }
 
 private:
@@ -1284,15 +1287,28 @@ public:
 
     void PerformLayout() override
     {
-        vgui::PropertyDialog::PerformLayout();
+        // PropertyDialog::PerformLayout assumes the frame title bar is visible;
+        // its hidden-title path leaves the client-area y coordinate uninitialized.
+        // Lay out the frame, then place the sheet and Apply/Cancel controls explicitly.
+        vgui::Frame::PerformLayout();
+        if (vgui::Panel *button = FindChildByName("ApplyButton", true))
+            button->SetBounds(GetWide() - 168, GetTall() - 100, 72, 24);
+        if (vgui::Panel *button = FindChildByName("CancelButton", true))
+            button->SetBounds(GetWide() - 88, GetTall() - 100, 72, 24);
         // The game can reshow PropertyDialog's default OK/Save button during layout.
         // Keep the settings UI limited to its explicit Apply and Cancel actions.
         if (vgui::Panel *button = FindChildByName("OKButton", true))
             button->SetVisible(false);
         if (vgui::Panel *button = FindChildByName("ApplyButton", true))
+        {
             button->SetVisible(true);
+            button->MoveToFront();
+        }
         if (vgui::Panel *button = FindChildByName("CancelButton", true))
+        {
             button->SetVisible(true);
+            button->MoveToFront();
+        }
         // Modern HL2VR exposes a tab-font setter; older SDKs retain the engine's tab font.
 #ifndef HL2VRU_LEGACY_SDK
         if (vgui::HFont tabFont = MenuFont(false); tabFont != vgui::INVALID_FONT)

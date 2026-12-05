@@ -49,9 +49,11 @@ for %%F in (buffer.c hook.c trampoline.c hde\hde32.c) do if not exist "%MH%\src\
 if not exist "%ROOT%obj" mkdir "%ROOT%obj"
 set "OUT=%ROOT%out"
 set "DIAGDEF="
+set "ISDIAG="
 if defined HL2VRU_DIAG (
     set "OUT=%ROOT%..\..\builds\diag"
     set "DIAGDEF=/DHL2VRU_DIAG"
+    set "ISDIAG=1"
 )
 if not exist "%OUT%" mkdir "%OUT%"
 del /q "%ROOT%obj\*.obj" "%ROOT%obj\vc.pdb" "%OUT%\hl2vru.pdb" "%OUT%\hl2vru.lib" "%OUT%\hl2vru.exp" >nul 2>&1
@@ -68,4 +70,8 @@ for %%F in ("%SRC%\*.cpp") do (
 cl %CFLAGS% %DIAGDEF% /Fo"%ROOT%obj\\" /Fd"%ROOT%obj\vc.pdb" "%SDK%\tier1\convar.cpp" "%SDK%\tier1\characterset.cpp" "%SDK%\tier1\utlbuffer.cpp" "%SDK%\tier1\utlstring.cpp" "%SDK%\tier1\interface.cpp" "%SDK%\public\filesystem_helpers.cpp" || exit /b 1
 cl /nologo /c /O2 /MT /W0 %SDK_COMPAT% /I"%MH%\include" /Fo"%ROOT%obj\\" "%MH%\src\buffer.c" "%MH%\src\hook.c" "%MH%\src\trampoline.c" "%MH%\src\hde\hde32.c" || exit /b 1
 link /nologo /DLL /DEBUG /OPT:REF /OPT:ICF /MACHINE:X86 /SAFESEH:NO /OUT:"%OUT%\hl2vru.dll" /PDB:"%OUT%\hl2vru.pdb" "%ROOT%obj\*.obj" "%SDK%\lib\public\tier0.lib" "%SDK%\lib\public\tier1.lib" "%SDK%\lib\public\vgui_controls.lib" "%SDK%\lib\public\vstdlib.lib" user32.lib kernel32.lib legacy_stdio_definitions.lib || exit /b 1
+if not defined ISDIAG (
+    copy /y "%OUT%\hl2vru.dll" "%ROOT%files\addons\hl2vru.dll" >nul || exit /b 1
+    echo Updated release payload: files\addons\hl2vru.dll
+)
 echo BUILD OK

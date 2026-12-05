@@ -24,7 +24,7 @@ The add-on is designed to leave the game's existing files, Steam Frame update, D
 
 Choose **HL2VRU SETTINGS** from the main or pause menu, or bind a key with `bind F7 hl2vru_menu`. Changes are live. **Apply** saves and closes the menu; **Cancel** restores the values from when the menu was opened. There is no separate Save button. The menu does not pause gameplay.
 
-The menu entry is installed as a small resource override under `hlvr/custom/hl2vru/resource/gamemenu.res` (and the corresponding Episode One and Episode Two folders). Base game files are not replaced; any existing override is backed up by the installer.
+The menu entry is supplied by a `gamemenu.res` resource override under each game's `custom/hl2vru/resource` folder. This is a complete menu definition based on the current HL2VR menu, not a one-line patch. It can mask later menu changes from Steam and assumes the episode menus remain compatible. Compare the override against the current game menu after game updates; the installer backs up any existing file when replacing it.
 
 ## Physical sight / laser alignment
 
@@ -34,7 +34,7 @@ All 30 weapon slots start disabled at zero. No Workshop-derived correction is si
 
 ## Build from source
 
-The source build requires Visual Studio C++ x86 tools, a Source SDK 2013 single-player source tree with x86 import libraries, and MinHook 1.3.x. These are external dependencies and are not vendored in this repository. Run `build.bat` from the repository root (or set `HL2VRU_SDK` to the SDK's `sp/src` directory and `HL2VRU_MINHOOK` to the MinHook checkout). The script discovers Visual Studio with `vswhere` and reports missing sources, headers, or libraries.
+The source build requires Visual Studio C++ x86 tools, a Source SDK 2013 single-player source tree with x86 import libraries, and MinHook 1.3.x. These are external dependencies and are not vendored in this repository. Run `build.bat` from the repository root (or set `HL2VRU_SDK` to the SDK's `sp/src` directory and `HL2VRU_MINHOOK` to the MinHook checkout). The script discovers Visual Studio with `vswhere` and reports missing sources, headers, or libraries. A normal build updates both `out/hl2vru.dll` and the installer payload at `files/addons/hl2vru.dll`; diagnostic builds are kept separate. The PDB is generated for local debugging but is not shipped or installed.
 
 ## Manual settings
 
@@ -50,7 +50,7 @@ The menu validates values and preserves all weapon offsets. Restart the game aft
 
 This is an independent re-implementation for the 2026 game versions. It does not include Dual Wielding, Physical Jumping, difficulty tweaks, custom pistol/.357/shotgun ironsight textures, the v0.0.7-specific .357 trigger-speed change, or the Episode Two White Forest crash workaround. The similarly named `hlvr_virtualstock_lock_roll` option has not been independently verified for parity with v0.0.7. The current base game may already contain some upstream fixes; this add-on does not claim to re-implement them.
 
-Do not extract HL2VRU v0.0.7 over the 2026 game; it replaces files built for an older HL2VR version. Steam's Verify Integrity does not remove extra loose files. The add-on logs `client.dll` / `server.dll` PE fingerprints and `steam.inf` build identifiers; include those lines in bug reports.
+Do not extract HL2VRU v0.0.7 over the 2026 game; it replaces files built for an older HL2VR version. Steam's Verify Integrity does not remove extra loose files. The add-on logs `client.dll` / `server.dll` PE fingerprints and `steam.inf` build identifiers; include those lines in bug reports. The source and release are provided without a license; ask the project maintainers before redistributing or reusing the code or name.
 
 ## Quick VR check
 

@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $packageDll = Join-Path $here 'files\addons\hl2vru.dll'
 if (-not (Test-Path $packageDll -PathType Leaf)) {
-    Write-Host 'Package file files\addons\hl2vru.dll is missing. Run this script from the release package folder, not from the source repository.' -ForegroundColor Red
+    Write-Host 'Package file files\addons\hl2vru.dll is missing. Build the project first or restore the release DLL in files\addons\.' -ForegroundColor Red
     exit 1
 }
 
@@ -45,6 +45,7 @@ if (Get-Process -Name hl2, hl2vr -ErrorAction SilentlyContinue) {
 }
 
 $mods = @('hlvr', 'episodicvr', 'ep2vr') | Where-Object { Test-Path (Join-Path $game "$_\gameinfo.txt") }
+$legacyPdbHash = '52F59AF801EEA7E2DF28495310B6308D4439757B901B323E017059B089E1CB99'
 if ($Uninstall) {
     $packageHash = (Get-FileHash $packageDll).Hash
     foreach ($m in $mods) {
@@ -55,7 +56,12 @@ if ($Uninstall) {
                 continue
             }
         }
-        foreach ($f in 'addons\hl2vru.dll', 'addons\hl2vru.vdf', 'addons\hl2vru.pdb', 'custom\hl2vru\resource\gamemenu.res') {
+        $legacyPdb = Join-Path $game "$m\addons\hl2vru.pdb"
+        if ((Test-Path $legacyPdb) -and (Get-FileHash $legacyPdb).Hash -eq $legacyPdbHash) {
+            Remove-Item $legacyPdb -Force
+            Write-Host "removed $m\addons\hl2vru.pdb (known HL2VRU 0.0.9 symbols)"
+        }
+        foreach ($f in 'addons\hl2vru.dll', 'addons\hl2vru.vdf', 'custom\hl2vru\resource\gamemenu.res') {
             $t = Join-Path $game "$m\$f"
             $source = Join-Path $here "files\$f"
             if ((Test-Path $t) -and (Test-Path $source) -and (Get-FileHash $t).Hash -eq (Get-FileHash $source).Hash) {
@@ -71,7 +77,7 @@ else {
     New-Item -ItemType Directory $backup | Out-Null
     $installs = @()
     foreach ($m in $mods) {
-        foreach ($f in 'addons\hl2vru.dll', 'addons\hl2vru.vdf', 'addons\hl2vru.pdb', 'custom\hl2vru\resource\gamemenu.res') {
+        foreach ($f in 'addons\hl2vru.dll', 'addons\hl2vru.vdf', 'custom\hl2vru\resource\gamemenu.res') {
             $source = Join-Path $here "files\$f"
             if (Test-Path $source) { $installs += [pscustomobject]@{ Source = $source; Target = Join-Path $game "$m\$f" } }
         }
@@ -115,6 +121,13 @@ else {
         Write-Host "Installation failed; previous files were restored. Backup: $backup" -ForegroundColor Red
         Read-Host 'Press Enter'
         exit 1
+    }
+    foreach ($m in $mods) {
+        $legacyPdb = Join-Path $game "$m\addons\hl2vru.pdb"
+        if ((Test-Path $legacyPdb) -and (Get-FileHash $legacyPdb).Hash -eq $legacyPdbHash) {
+            Remove-Item $legacyPdb -Force
+            Write-Host "removed $m\addons\hl2vru.pdb (known HL2VRU 0.0.9 symbols)"
+        }
     }
     Write-Host 'HL2VRU add-on installed for HL2VR, Episode One and Episode Two.' -ForegroundColor Green
     Write-Host "Settings file: $settings"

@@ -54,22 +54,38 @@ static void LogGameBuild()
     if (!engine)
         return;
 
+    // Engine builds differ in where the build manifest lives: mods keep it in
+    // the mod folder, a shipped game usually keeps it in the game root next to
+    // the executable. Check both before reporting it missing.
     char gameDir[MAX_PATH] = {};
     engine->GetGameDir(gameDir, sizeof(gameDir));
-    char path[MAX_PATH + 16] = {};
-    if (_snprintf_s(path, sizeof(path), _TRUNCATE, "%s\\steam.inf", gameDir) < 0)
-    {
-        LOG("steam.inf path is too long for game directory %s\n", gameDir);
-        return;
-    }
+    char root[MAX_PATH] = {};
+    strncpy_s(root, gameDir, _TRUNCATE);
+    if (char *slash = strrchr(root, '\\'))
+        *slash = '\0';
 
+    const char *folders[2] = { gameDir, root };
+    char path[MAX_PATH + 32] = {};
+    char found[MAX_PATH + 32] = {};
     FILE *file = nullptr;
-    if (fopen_s(&file, path, "r") != 0 || !file)
+    for (int i = 0; i < 2 && !file; ++i)
     {
-        LOG("steam.inf not found in %s\n", gameDir);
+        if (!folders[i][0])
+            continue;
+        if (_snprintf_s(path, sizeof(path), _TRUNCATE, "%s\\steam.inf", folders[i]) < 0)
+            continue;
+        if (fopen_s(&file, path, "r") == 0 && file)
+            strncpy_s(found, path, _TRUNCATE);
+        else
+            file = nullptr;
+    }
+    if (!file)
+    {
+        LOG("steam.inf not found in %s or %s\n", gameDir, root[0] ? root : "(game root)");
         return;
     }
 
+    LOG("steam.inf file %s\n", found);
     char line[128];
     while (fgets(line, sizeof(line), file))
     {

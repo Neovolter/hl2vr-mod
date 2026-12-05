@@ -42,7 +42,9 @@ the repository root, or set HL2VRU_SDK to the SDK's sp/src directory and HL2VRU_
 to the MinHook checkout before running it.
 The script discovers Visual Studio with vswhere, defaults to addon-src (then src), and
 stops with a specific error if a required source or library is missing. Older Source
-SDK headers are detected for the compatibility shims used by this build.
+SDK headers are detected for the compatibility shims used by this build. A normal build
+updates both out/hl2vru.dll and files/addons/hl2vru.dll. Diagnostic builds stay separate.
+The PDB is generated for local debugging but is not shipped or installed.
 
 In-game menu
 ------------
@@ -54,10 +56,11 @@ In-game menu
    when the menu was opened.
 4. The menu does not pause gameplay. Close it before combat.
 
-The menu entry is supplied by a small resource override in
-hlvr/custom/hl2vru/resource/gamemenu.res (and the same folder for Episode One and
-Episode Two). It only adds the HL2VRU SETTINGS entry; the base game files are not
-changed. The installer backs up any existing file before replacing it.
+The menu entry is supplied by a gamemenu.res resource override under each game's
+custom/hl2vru/resource folder. This is a complete menu definition based on the current
+HL2VR menu, not a one-line patch. It can mask later menu changes from Steam and assumes
+the episode menus remain compatible. Compare the override against each current game menu
+after updates; the installer backs up any existing target file before replacing it.
 
 Physical sight / laser alignment
 --------------------------------
@@ -124,4 +127,6 @@ some upstream fixes; this add-on does not claim to re-implement them.
 Do not extract HL2VRU v0.0.7 over the 2026 game: it replaces files built for an older
 HL2VR version. Steam's Verify integrity does not remove extra loose files left behind;
 remove those files manually. The add-on logs client.dll/server.dll PE fingerprints and
-steam.inf build identifiers on load; include those lines in bug reports.
+steam.inf build identifiers on load; include those lines in bug reports. The source
+and release are provided without a license; ask the project maintainers before
+redistributing or reusing the code or name.

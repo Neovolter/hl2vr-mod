@@ -42,6 +42,13 @@ static float s_muzzleOrigin[3] = { 0, 0, 0 };
 static ULONGLONG s_muzzleTick = 0;
 static int s_muzzleAttachment = -1;
 
+// Diagnostic snapshot of the last revolver script parse (DIAG builds only).
+static bool s_lastInfoValid = false;
+static char s_lastInfoClass[64] = {};
+static int s_lastInfoModule = -1;
+static float s_lastInfoMinBefore = 0, s_lastInfoMinAfter = 0;
+static float s_lastInfoMaxBefore = 0, s_lastInfoMaxAfter = 0;
+
 static bool ContainsNoCase(const char *haystack, const char *needle)
 {
     if (!haystack || !needle || !*needle)
@@ -142,6 +149,12 @@ static void ApplyRecoilFix(void *info, const char *className, int module)
     // Only raise weak values; a custom script with stronger recoil is preserved.
     if (*vmin < wantMin) *vmin = wantMin;
     if (*vmax < wantMax) *vmax = wantMax;
+    s_lastInfoValid = true;
+    s_lastInfoModule = module;
+    if (className) { strncpy(s_lastInfoClass, className, sizeof(s_lastInfoClass) - 1); s_lastInfoClass[sizeof(s_lastInfoClass) - 1] = 0; }
+    else s_lastInfoClass[0] = 0;
+    s_lastInfoMinBefore = beforeMin; s_lastInfoMinAfter = *vmin;
+    s_lastInfoMaxBefore = beforeMax; s_lastInfoMaxAfter = *vmax;
 
     if (s_recoilDebug.GetBool())
         LOG("recoil%s: class=%s vmin=%.2f->%.2f vmax=%.2f->%.2f\n",
@@ -192,6 +205,10 @@ static void __fastcall Det_MuzzleFlash(void *self, void *edx, int entity, int at
         if (s_origMuzzle)
             s_origMuzzle(self, edx, entity, attachment);
 
+#ifdef HL2VRU_DIAG
+        if (s_tracerDebug.GetBool())
+            LOG("tracer: muzzle call entity=%d attach=%d self=%p\n", entity, attachment, self);
+#endif
         if (s_attachOrigin && s_tracerFix.GetBool())
         {
             float origin[3], angles[3];
@@ -264,6 +281,20 @@ static void __cdecl Det_FxPlayerTracer(float *start, void *event)
         HookActivity::Leave();
     }
 }
+
+#ifdef HL2VRU_DIAG
+CON_COMMAND(hl2vru_test_recoil_info, "(testing) report the .357 recoil values the parser produced")
+{
+    if (!s_lastInfoValid)
+    {
+        Msg("[HL2VRU] recoil info: no revolver script parsed yet\n");
+        return;
+    }
+    Msg("[HL2VRU] recoil info: class=%s module=%d vmin=%.2f->%.2f vmax=%.2f->%.2f\n",
+        s_lastInfoClass, s_lastInfoModule,
+        s_lastInfoMinBefore, s_lastInfoMinAfter, s_lastInfoMaxBefore, s_lastInfoMaxAfter);
+}
+#endif
 
 void Fixes_Reset()
 {

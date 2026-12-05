@@ -385,6 +385,16 @@ static void GripTick(void *player, int idx, HandState &hs)
         last[idx] = buttons;
     }
 #endif
+#ifdef HL2VRU_DIAG
+    {
+        static int lastDump[2] = { -1, -1 };
+        if (buttons != lastDump[idx])
+        {
+            LOG("buttons hand %d: now=%08x pressed=%08x released=%08x\n", idx, buttons, pressed, released);
+            lastDump[idx] = buttons;
+        }
+    }
+#endif
     int grip = idx == 0 ? 0x1000000 : 0x2000000;
     int m1 = idx == 0 ? 0x10000000 : 0x20000000;
     int m2 = idx == 0 ? 0x4000000 : 0x8000000;
@@ -614,6 +624,36 @@ CON_COMMAND(hl2vru_test_npc_front, "(testing) move the closest NPC in front of t
 #endif
 
 #ifdef HL2VRU_DIAG
+CON_COMMAND(hl2vru_test_equip, "(testing) equip an inventory weapon into a hand: hl2vru_test_equip <class substring> [hand]")
+{
+    void *player = GetServerPlayer();
+    if (!player || !s_h[0].hand || !s_h[1].hand)
+    {
+        LOG("test_equip: not ready\n");
+        return;
+    }
+    if (args.ArgC() < 1 + 1)
+    {
+        LOG("usage: hl2vru_test_equip <class substring> [hand]\n");
+        return;
+    }
+    const char *want = args.Arg(1);
+    int idx = args.ArgC() > 2 ? atoi(args.Arg(2)) : 1;
+    if (idx < 0 || idx > 1) idx = 1;
+    unsigned *my = (unsigned *)((uint8_t *)player + OFF_MYWEAPONS);
+    for (int i = 0; i < 48; i++)
+    {
+        void *e = EntFromHandle(my[i]);
+        if (!e) continue;
+        const char *cls = Classname(e);
+        if (!cls || !strstr(cls, want)) continue;
+        bool ok = VCall<bool>(player, VT_EQUIP, s_h[idx].hand, e);
+        LOG("test_equip: %s -> hand %d ok=%d\n", cls, idx, (int)ok);
+        return;
+    }
+    LOG("test_equip: no inventory weapon matching '%s'\n", want);
+}
+
 CON_COMMAND(hl2vru_test_grip_info, "(diagnostic) report hand and foregrip positions relative to the HMD")
 {
     void *player = GetServerPlayer();
