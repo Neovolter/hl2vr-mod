@@ -1,0 +1,382 @@
+Convar developer has multiple help strings:
+	parent (wins): "Set developer message level"
+	child: "Set developer message level."
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/game_sounds_weapons_ep2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_alyx_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_strider_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_strider_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_turret_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_soldier_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_ministrider_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_roller_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_combine_ball_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_citizen_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_citizen_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_citizen_ep1.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_zombine.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_dog_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_antlion_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_antlionguard_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_antlionguard_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_advisor.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_advisor_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_hunter.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_antlion_grub_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_attackheli_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_fastzombie_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/game_sounds_addendum_ep2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_sounds_music_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_sounds_music_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/game_sounds_weapons_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_voices_episode_01.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_sounds_aftermath_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_sounds_outland_episodic.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_sounds_c17_02a.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/level_voices_episode_02.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/game_sounds_vehicles_ep2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/game_sounds_physics_ep2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_combine_cannon.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_alyx_episodic2.txt
+CSoundEmitterSystem::AddSoundsFromFile:  No such file scripts/npc_sounds_turret_episodic2.txt
+Particles: Missing 'particles/explosion.pcf'
+Particles: Missing 'particles/vehicle.pcf'
+Particles: Missing 'particles/dust_bombdrop.pcf'
+Particles: Missing 'particles/building_explosion.pcf'
+Particles: Missing 'particles/antlion_gib_01.pcf'
+Particles: Missing 'particles/antlion_gib_02.pcf'
+Particles: Missing 'particles/stalactite.pcf'
+Particles: Missing 'particles/striderbuster.pcf'
+Particles: Missing 'particles/door_explosion.pcf'
+Particles: Missing 'particles/choreo_launch.pcf'
+Particles: Missing 'particles/water_leaks.pcf'
+Particles: Missing 'particles/antlion_worker.pcf'
+Particles: Missing 'particles/skybox_smoke.pcf'
+Particles: Missing 'particles/aurora.pcf'
+Particles: Missing 'particles/rain.pcf'
+Particles: Missing 'particles/warpshield.pcf'
+Particles: Missing 'particles/aurora_sphere2.pcf'
+Particles: Missing 'particles/advisor.pcf'
+Particles: Missing 'particles/hunter_shield_impact.pcf'
+Particles: Missing 'particles/hunter_intro.pcf'
+Particles: Missing 'particles/dust_rumble.pcf'
+Particles: Missing 'particles/Advisor_FX.pcf'
+Particles: Missing 'particles/hunter_projectile.pcf'
+Particles: Missing 'particles/choreo_dog_v_strider.pcf'
+Particles: Missing 'particles/steampuff.pcf'
+Particles: Missing 'particles/magnusson_burner.pcf'
+Particles: Missing 'particles/waterdrips.pcf'
+Particles: Missing 'particles/hunter_flechette.pcf'
+Particles: Missing 'particles/choreo_gman.pcf'
+Particles: Missing 'particles/weapon_fx.pcf'
+Particles: Missing 'particles/choreo_extract.pcf'
+Particles: Missing 'particles/devtest.pcf'
+Particles: Missing 'particles/electrical_fx.pcf'
+Particles: Missing 'particles/grub_blood.pcf'
+Particles: Missing 'particles/grenade_fx.pcf'
+[HL2VRU] interfaces: engine=6B3C8B94 playerinfo=2D92881C globals=6B3C7B00 entlist=2D1B1374
+[HL2VRU] client.dll: TimeDateStamp=6ABE5CD0 SizeOfImage=005F3000 CheckSum=00000000
+[HL2VRU] server.dll: TimeDateStamp=6AAE904F SizeOfImage=00829000 CheckSum=00000000
+[HL2VRU] steam.inf not found in n:\soft\steam\steamapps\common\half-life 2 vr\hlvr or n:\soft\steam\steamapps\common\half-life 2 vr
+[HL2VRU] client weapon pose hooks OK (2H flag +0x801, HMD ok)
+[HL2VRU] server weapon pose hooks OK (2H flag +0x5d9, HMD ok)
+[HL2VRU] grip-holster OK, universal melee OK
+[HL2VRU] sight correction hook OK: setter=2CD45A40 callers=2CECFEA2/2CECFEE2 beam=2CD17900 call=2CECFF22
+[HL2VRU] client revolver recoil hook OK
+[HL2VRU] server revolver recoil hook OK
+[HL2VRU] player muzzle hooks 5/5, tracer hook OK
+[HL2VRU] add-on 0.0.9 loaded
+maxplayers set to 1
+HL2VRU add-on: weapon offsets and weights loaded 
+Steam config directory: N:\SOFT\Steam\steamapps\common\Half-Life 2 VR\platform\config
+CClientSteamContext logged on = 1
+Found 68 subscribed items.
+Loading Workshop item: Half-Life 2 VR Juniez Weapons Pack
+Loading Workshop item: Enhanced Crossbow Materials
+Loading Workshop item: Juniez Crossbow Scope Fix
+Loading Workshop item: Stalker Recreation
+Loading Workshop item: Hunter Chopper Remake 4K Ver.
+Loading Workshop item: HL:A Styled Citizens & Rebels
+Loading Workshop item: Combine Flatline Death Sound [VR]
+Loading Workshop item: MW:19 Muzzleflashes
+Loading Workshop item: door03 fix
+Loading Workshop item: Accurate Collision Models Pack
+Loading Workshop item: Water Tower Remake
+Loading Workshop item: Display Cooler Remake
+Loading Workshop item: Jerrycan Replacement
+Loading Workshop item: Laundry Machines Remake
+Loading Workshop item: HL:A Flashlight + Sound
+Loading Workshop item: HL:A Corpses + Better Corpses
+Loading Workshop item: HL:A Zombies + HL:A Animations & Sounds
+Loading Workshop item: Half-Life: Alyx Antlion + HLA Antlion Animations, And Half-Life 2: RTX Antlion Guard Replacement
+Loading Workshop item: HL:A Headcrabs + HL:A Animations & Sounds
+Loading Workshop item: HL:A Styled Dr. Wallace Breen
+Loading Workshop item: HL:A Styled Metrocops and Barney Calhoun
+Loading Workshop item: HL:A Styled Dr. Issac Kleiner
+Loading Workshop item: HL:A Eli Vance
+Loading Workshop item: HL:A Styled Judith Mossman
+Loading Workshop item: Alyx Vance Redux + Multitool and Alyx Gun
+Loading Workshop item: HL:A Combine Dropship
+Loading Workshop item: HL:A Classic Combine
+Loading Workshop item: HD Props Overhaul - All-in-One
+Loading Workshop item: HD Maps Remake
+Loading Workshop item: CS:GO Lambda Graffiti
+Loading Workshop item: HD Decals - All-in-One
+Loading Workshop item: HD Retexture Keypad
+Loading Workshop item: HD Combine Lock Remake
+Loading Workshop item: Aid & Power HD Textures
+Loading Workshop item: Dog - Half-Life: Alyx
+Loading Workshop item: Half-Life: Alyx - Combine Prisoner Pods REMASTERED!
+Loading Workshop item: Half-Life: Alyx - Barnacle in Half-Life 2
+Loading Workshop item: Half-Life: Alyx Strider - Fixed
+Loading Workshop item: Leaves, Trash, Bills, Fence HD
+Loading Workshop item: Bugbait Worldmodel
+Loading Workshop item: Half-Life Alyx Gman
+Loading Workshop item: HL:A Manhack + HL:A Animations & Sounds (No Glow)
+Loading Workshop item: OrangeHUD
+Loading Workshop item: [Half Life: Alyx] Scanner (Replacement) FIXED
+Loading Workshop item: [Project Borealis: Prologue] Replacements
+Loading Workshop item: Enhanced Prop Materials
+Loading Workshop item: Improved Half-Life 2 Ragdolls
+Loading Workshop item: HQ Default Hands
+Loading Workshop item: CinematicFX
+Loading Workshop item: Half Life Alyx Cargo Containers
+Loading Workshop item: Half Life Alyx Alcohol Bottles
+Loading Workshop item: Half Life Alyx Combine Consoles + Generator
+Loading Workshop item: Half Life Alyx Combine Fence
+Loading Workshop item: Extra Detailed Soda Can
+Loading Workshop item: Extra Detailed Vending Machine
+Loading Workshop item: Bloody Rebel Texture Fix Port
+Loading Workshop item: Half Life Alyx Breen Screen
+Loading Workshop item: Half-Life 2 Blue Barrel - Remake
+Loading Workshop item: Half-Life: Alyx Combine's Props
+Loading Workshop item: Half-Life 2 Barrels - Remake
+Loading Workshop item: Half-Life 2 Propane Canisters - Remake
+Loading Workshop item: Half Life Alyx Trainstation Benches
+Loading Workshop item: Half-Life: Alyx Wood Crates
+Loading Workshop item: HD Remake Corkboards
+Loading Workshop item: Better Ammo Limits
+Loading Workshop item: Volkolak's HL:A Assets Port
+Loading Workshop item: Volkolak's HL:2 Remade Assets Port
+Loading Workshop item: ⚡⚡⚡Half-Life 2: VR Mod 4X AI Textures [ENG, UA]⚡⚡⚡
+Parent cvar in server.dll not allowed (hlvr_weapon_kick)
+Parent cvar in server.dll not allowed (hlvr_roomscale_ladders)
+Convar developer has multiple help strings:
+	parent (wins): "Set developer message level"
+	child: "Set developer message level."
+Parent and child ConVars with different default values! cl_backspeed child: 350 parent: 450 (parent wins)
+Parent and child ConVars with different default values! cl_forwardspeed child: 350 parent: 450 (parent wins)
+Parent and child ConVars with different default values! cl_sidespeed child: 350 parent: 450 (parent wins)
+Particles: Missing 'particles/achievement.pcf'
+Particles: Missing 'particles/muzzleflashes.pcf'
+Particles: Missing 'particles/muzzleflashes_new.pcf'
+Initialising bHaptics support
+Registered bhaptics effect PistolShootRVest
+Registered bhaptics effect PistolShootLVest
+Registered bhaptics effect PistolShootRArms
+Registered bhaptics effect PistolShootLArms
+Registered bhaptics effect RevolverShootRVest
+Registered bhaptics effect RevolverShootLVest
+Registered bhaptics effect RevolverShootRArms
+Registered bhaptics effect RevolverShootLArms
+Registered bhaptics effect SMGShootRVest
+Registered bhaptics effect SMGShootLVest
+Registered bhaptics effect SMGShootRArms
+Registered bhaptics effect SMGShootLArms
+Registered bhaptics effect SMGShootSecondaryRVest
+Registered bhaptics effect SMGShootSecondaryLVest
+Registered bhaptics effect SMGShootSecondaryRArms
+Registered bhaptics effect SMGShootSecondaryLArms
+Registered bhaptics effect AR2ShootRVest
+Registered bhaptics effect AR2ShootLVest
+Registered bhaptics effect AR2ShootRArms
+Registered bhaptics effect AR2ShootLArms
+Registered bhaptics effect AR2ShootSecondaryRVest
+Registered bhaptics effect AR2ShootSecondaryLVest
+Registered bhaptics effect AR2ShootSecondaryRArms
+Registered bhaptics effect AR2ShootSecondaryLArms
+Registered bhaptics effect ShotgunShootRVest
+Registered bhaptics effect ShotgunShootLVest
+Registered bhaptics effect ShotgunShootRArms
+Registered bhaptics effect ShotgunShootLArms
+Registered bhaptics effect RPGShootRVest
+Registered bhaptics effect RPGShootLVest
+Registered bhaptics effect RPGShootRArms
+Registered bhaptics effect RPGShootLArms
+Registered bhaptics effect CrossbowShootRVest
+Registered bhaptics effect CrossbowShootLVest
+Registered bhaptics effect CrossbowShootRArms
+Registered bhaptics effect CrossbowShootLArms
+Registered bhaptics effect CrowbarSwingRVest
+Registered bhaptics effect CrowbarSwingLVest
+Registered bhaptics effect CrowbarSwingRArms
+Registered bhaptics effect CrowbarSwingLArms
+Registered bhaptics effect GravGunShootRVest
+Registered bhaptics effect GravGunShootLVest
+Registered bhaptics effect GravGunShootRArms
+Registered bhaptics effect GravGunShootLArms
+Registered bhaptics effect StationaryGunShootRVest
+Registered bhaptics effect StationaryGunShootLVest
+Registered bhaptics effect StationaryGunShootRArms
+Registered bhaptics effect StationaryGunShootLArms
+Registered bhaptics effect HitByBulletVest
+Registered bhaptics effect HitBySniperVest
+Registered bhaptics effect HitByBuckshotVest
+Registered bhaptics effect HitByMeleeVest
+Registered bhaptics effect HitByExplosionVest
+Registered bhaptics effect LandingVest
+Registered bhaptics effect BurningVest
+Registered bhaptics effect DrowningVest
+Registered bhaptics effect ConsumeHealthVest
+Registered bhaptics effect ConsumeBatteryVest
+Registered bhaptics effect VehicleCollisionVest
+Registered bhaptics effect ShakeVest
+Loading rumble effects from file
+Initializing ProtubeVR support
+Unknown command "cl_thirdperson"
+Can't use cheat cvar cam_snapto in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_ideallag in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdelta in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdist in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistright in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistup in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_collision in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxdistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_mindistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthowidth in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthoheight in multiplayer, unless the server has sv_cheats set to 1.
+JOY_AXIS_X:  mapped to Turn (absolute)
+JOY_AXIS_Y:  mapped to Look (absolute)
+JOY_AXIS_Z:  unmapped
+JOY_AXIS_R:  mapped to Forward (absolute)
+JOY_AXIS_U:  mapped to Side (absolute)
+JOY_AXIS_V:  unmapped
+Advanced Joystick settings initialized
+Unknown command "sv_backspeed"
+Not playing a local game.
+Could not find compositor skin, using default SteamVR void
+OpenVR initialized successfully!
+Unknown command "cl_thirdperson"
+Can't use cheat cvar cam_snapto in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_ideallag in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdelta in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdist in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistright in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistup in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_collision in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxdistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_mindistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthowidth in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthoheight in multiplayer, unless the server has sv_cheats set to 1.
+JOY_AXIS_X:  mapped to Turn (absolute)
+JOY_AXIS_Y:  mapped to Look (absolute)
+JOY_AXIS_Z:  unmapped
+JOY_AXIS_R:  mapped to Forward (absolute)
+JOY_AXIS_U:  mapped to Side (absolute)
+JOY_AXIS_V:  unmapped
+Advanced Joystick settings initialized
+Unknown command "sv_backspeed"
+Legacy Surround disabled.
+Not playing a local game.
+Replaced base game render target _rt_FullFrameFB
+Replaced base game render target _rt_FullFrameFB1
+Replaced base game render target _rt_Fullscreen
+Replaced base game render target _rt_SmallFB0
+Replaced base game render target _rt_SmallFB1
+Replaced base game render target _rt_PowerOfTwoFB
+Can't use cheat cvar dsp_off in multiplayer, unless the server has sv_cheats set to 1.
+Not playing a local game.
+Can't use cheat cvar fog_start in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar fog_end in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar fog_startskybox in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar fog_endskybox in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_farz in multiplayer, unless the server has sv_cheats set to 1.
+Replaced base game render target _rt_FullFrameFB
+Replaced base game render target _rt_FullFrameFB1
+Replaced base game render target _rt_SmallFB0
+Replaced base game render target _rt_SmallFB1
+Replaced base game render target _rt_PowerOfTwoFB
+Error! Flag "$model" is multiply defined in material "models/hla_assets/props_buildings/backdrop_building_alphas01a"!
+Error in .VMT file: error parsing vector element "$envmaptint" in "$envmaptint"
+Error in .VMT file: error parsing vector element "$envmaptint" in "$envmaptint"
+Error in .VMT file: error parsing vector element "$envmaptint" in "$envmaptint"
+Weapon 'weapon_alyxgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_annabelle' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizenpackage' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizensuitcase' not configured properly! Missing vrmodel!
+Weapon 'weapon_physgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_stunstick' not configured properly! Missing vrmodel!
+Error: Material "hud/throwarc" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_0" : proxy "TextureScroll" unable to initialize!
+Error! Variable "$envmaptint" is multiply defined in material "models/weapons/v_ar2_new/v_ar2_glass"!
+CModelLoader::Map_IsValid:  No such map 'maps/hlvr/d1_trainstation_02.bsp'
+CModelLoader::Map_IsValid:  No such map 'maps/hlvr/d1_trainstation_03.bsp'
+CModelLoader::Map_IsValid:  No such map 'maps/hlvr/d1_trainstation_01.bsp'
+Error in .VMT file: error parsing vector element "$envmaptint" in "$envmaptint"
+ShaderAPIDX8::CreateD3DTexture: D3DERR_INVALIDCALL
+'cfg/motd.txt' not found; not loaded
+'cfg/motd_text.txt' not found; not loaded
+SV_ActivateServer: setting tickrate to 66.7
+[HL2VRU] menu shortcut initialized root=05900D68
+unrecognized conditional test GPU<2?$STARTFADESIZE in particle/fire_burning_character
+unrecognized conditional test GPU<2?$ENDFADESIZE in particle/fire_burning_character
+unrecognized conditional test GPU<2?$BLENDFRAMES in particle/fire_burning_character
+Attemped to precache unknown particle system "weapon_muzzle_smoke_long"!
+Attemped to precache unknown particle system "smg1_muzzle"!
+Attemped to precache unknown particle system "shotgun_muzzle"!
+Attemped to precache unknown particle system "rpg1"!
+Attemped to precache unknown particle system "weapon_muzzle_smoke_b"!
+Attemped to precache unknown particle system "pistol_muzzle"!
+Attemped to precache unknown particle system "357_muzzle"!
+Error: Material "materials/hud/throwarc_rendermode_1" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_2" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_3" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_4" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_5" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_7" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_8" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_9" : proxy "TextureScroll" unable to initialize!
+KeyValues Error: LoadFromBuffer: missing { in file materials/models/weapons/shells/shell_shotgun_albedo_shot.vmt
+(*VertexLitGeneric*), 
+Creating VR weapon selection screen...
+Creating VR hand HUD...
+Creating VR weapon HUD...
+Weapon 'weapon_alyxgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_annabelle' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizenpackage' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizensuitcase' not configured properly! Missing vrmodel!
+Weapon 'weapon_physgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_stunstick' not configured properly! Missing vrmodel!
+Compact freed 4243456 bytes
+Calibrating VR base position
+[HL2VRU] server: HMD vfuncs at 131/132
+Started scripted sequence: ss_breencast
+Firing trigger relay_spawn_random_individual
+Firing trigger relay_spawn_random_individual
+Firing trigger relay_setup_food_queue
+Redownloading all lightmaps
+Requesting texture value from var "$basetexture" which is not a texture value (material: ___debugdrawenvmapmask_2)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __depthwrite10)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __depthwrite11)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __colordepthwrite10)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __colordepthwrite11)
+Requesting texture value from var "$basetexture" which is not a texture value (material: decals/rendershadow)
+Requesting texture value from var "$basetexture" which is not a texture value (material: decals/rendershadow)
+Requesting texture value from var "$basetexture" which is not a texture value (material: decals/rendermodelshadow)
+Requesting texture value from var "$emissiveblendflowtexture" which is not a texture value (material: models/hlvr/combine/scanner/wires)
+Requesting texture value from var "$emissiveblendflowtexture" which is not a texture value (material: models/hlvr/combine/scanner/lens)
+Predrew 2071 materials
+Firing trigger logic_breen_startbreencast
+Firing trigger logic_tv_turnnonallscreens
+CSceneEntity Breen :"Breen" failed to start sequence "sitpose"

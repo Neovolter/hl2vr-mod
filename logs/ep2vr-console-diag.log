@@ -1,0 +1,254 @@
+Convar developer has multiple help strings:
+	parent (wins): "Set developer message level"
+	child: "Set developer message level."
+[HL2VRU] interfaces: engine=6B3C8B94 playerinfo=2D308C4C globals=6B3C7B00 entlist=2CB2F7A4
+[HL2VRU] client.dll: TimeDateStamp=6ABE5CD0 SizeOfImage=00604000 CheckSum=00000000
+[HL2VRU] server.dll: TimeDateStamp=6AAE9050 SizeOfImage=00899000 CheckSum=00000000
+[HL2VRU] steam.inf not found in n:\soft\steam\steamapps\common\half-life 2 vr\ep2vr or n:\soft\steam\steamapps\common\half-life 2 vr
+[HL2VRU] client weapon pose hooks OK (2H flag +0x801, HMD ok)
+[HL2VRU] server weapon pose hooks OK (2H flag +0x5d9, HMD ok)
+[HL2VRU] grip-holster OK, universal melee OK
+[HL2VRU] sight correction beam hook OK: setter=2C6B6450 callers=2C849CC2/2C849D02 beam=2C687FA0 call=2C849D42
+[HL2VRU] weapon info: vt=2CA415DC parser=2C8582D0
+[HL2VRU] client revolver recoil hook OK
+[HL2VRU] weapon info: vt=2D2899AC parser=2D0B4FC0
+[HL2VRU] server revolver recoil hook OK
+[HL2VRU] player muzzle hooks 5/5, tracer hook OK
+[HL2VRU] aim diagnostics: draw=2C75A4E0 override=2C7009B0 trace=2C682270 traceCall=2C75A691 laser=2C849990 setter=2C6B6450 setterCalls=2C849CC2/2C849D02 globals=2CAE5318 engineTrace=6B1A2B30
+[HL2VRU] add-on 0.0.9 loaded
+maxplayers set to 1
+HL2VRU add-on: weapon offsets and weights loaded 
+Steam config directory: N:\SOFT\Steam\steamapps\common\Half-Life 2 VR\platform\config
+CClientSteamContext logged on = 1
+Found 0 subscribed items.
+Parent cvar in server.dll not allowed (hlvr_weapon_kick)
+Parent cvar in server.dll not allowed (hlvr_roomscale_ladders)
+Convar developer has multiple help strings:
+	parent (wins): "Set developer message level"
+	child: "Set developer message level."
+Parent and child ConVars with different default values! cl_backspeed child: 350 parent: 450 (parent wins)
+Parent and child ConVars with different default values! cl_forwardspeed child: 350 parent: 450 (parent wins)
+Parent and child ConVars with different default values! cl_sidespeed child: 350 parent: 450 (parent wins)
+Hud element 'CMapOverview' doesn't have an entry 'overview' in scripts/HudLayout.res
+Initialising bHaptics support
+Registered bhaptics effect PistolShootRVest
+Registered bhaptics effect PistolShootLVest
+Registered bhaptics effect PistolShootRArms
+Registered bhaptics effect PistolShootLArms
+Registered bhaptics effect RevolverShootRVest
+Registered bhaptics effect RevolverShootLVest
+Registered bhaptics effect RevolverShootRArms
+Registered bhaptics effect RevolverShootLArms
+Registered bhaptics effect SMGShootRVest
+Registered bhaptics effect SMGShootLVest
+Registered bhaptics effect SMGShootRArms
+Registered bhaptics effect SMGShootLArms
+Registered bhaptics effect SMGShootSecondaryRVest
+Registered bhaptics effect SMGShootSecondaryLVest
+Registered bhaptics effect SMGShootSecondaryRArms
+Registered bhaptics effect SMGShootSecondaryLArms
+Registered bhaptics effect AR2ShootRVest
+Registered bhaptics effect AR2ShootLVest
+Registered bhaptics effect AR2ShootRArms
+Registered bhaptics effect AR2ShootLArms
+Registered bhaptics effect AR2ShootSecondaryRVest
+Registered bhaptics effect AR2ShootSecondaryLVest
+Registered bhaptics effect AR2ShootSecondaryRArms
+Registered bhaptics effect AR2ShootSecondaryLArms
+Registered bhaptics effect ShotgunShootRVest
+Registered bhaptics effect ShotgunShootLVest
+Registered bhaptics effect ShotgunShootRArms
+Registered bhaptics effect ShotgunShootLArms
+Registered bhaptics effect RPGShootRVest
+Registered bhaptics effect RPGShootLVest
+Registered bhaptics effect RPGShootRArms
+Registered bhaptics effect RPGShootLArms
+Registered bhaptics effect CrossbowShootRVest
+Registered bhaptics effect CrossbowShootLVest
+Registered bhaptics effect CrossbowShootRArms
+Registered bhaptics effect CrossbowShootLArms
+Registered bhaptics effect CrowbarSwingRVest
+Registered bhaptics effect CrowbarSwingLVest
+Registered bhaptics effect CrowbarSwingRArms
+Registered bhaptics effect CrowbarSwingLArms
+Registered bhaptics effect GravGunShootRVest
+Registered bhaptics effect GravGunShootLVest
+Registered bhaptics effect GravGunShootRArms
+Registered bhaptics effect GravGunShootLArms
+Registered bhaptics effect StationaryGunShootRVest
+Registered bhaptics effect StationaryGunShootLVest
+Registered bhaptics effect StationaryGunShootRArms
+Registered bhaptics effect StationaryGunShootLArms
+Registered bhaptics effect HitByBulletVest
+Registered bhaptics effect HitBySniperVest
+Registered bhaptics effect HitByBuckshotVest
+Registered bhaptics effect HitByMeleeVest
+Registered bhaptics effect HitByExplosionVest
+Registered bhaptics effect LandingVest
+Registered bhaptics effect BurningVest
+Registered bhaptics effect DrowningVest
+Registered bhaptics effect ConsumeHealthVest
+Registered bhaptics effect ConsumeBatteryVest
+Registered bhaptics effect VehicleCollisionVest
+Registered bhaptics effect ShakeVest
+Loading rumble effects from file
+Initializing ProtubeVR support
+Unknown command "cl_thirdperson"
+Can't use cheat cvar cam_snapto in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_ideallag in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdelta in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdist in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistright in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_idealdistup in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cam_collision in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minpitch in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_minyaw in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_maxdistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_mindistance in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthowidth in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar c_orthoheight in multiplayer, unless the server has sv_cheats set to 1.
+JOY_AXIS_X:  mapped to Turn (absolute)
+JOY_AXIS_Y:  mapped to Look (absolute)
+JOY_AXIS_Z:  unmapped
+JOY_AXIS_R:  mapped to Forward (absolute)
+JOY_AXIS_U:  mapped to Side (absolute)
+JOY_AXIS_V:  unmapped
+Advanced Joystick settings initialized
+Unknown command "sv_backspeed"
+Not playing a local game.
+Could not find compositor skin, using default SteamVR void
+OpenVR initialized successfully!
+Replaced base game render target _rt_FullFrameFB
+Replaced base game render target _rt_FullFrameFB1
+Replaced base game render target _rt_Fullscreen
+Replaced base game render target _rt_SmallFB0
+Replaced base game render target _rt_SmallFB1
+Replaced base game render target _rt_PowerOfTwoFB
+Not playing a local game.
+Replaced base game render target _rt_FullFrameFB
+Replaced base game render target _rt_FullFrameFB1
+Replaced base game render target _rt_SmallFB0
+Replaced base game render target _rt_SmallFB1
+Replaced base game render target _rt_PowerOfTwoFB
+env_cubemap used on world geometry without rebuilding map. . ignoring: metal/metalpipe003a
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/concrete/blendconcretedebris001a_wvt_patch
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-5112_2096_-56
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-5190_2558_-105
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-5529_3677_-123
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-4608_3128_14
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-3828_1986_-1413
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-4976_992_328
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-4976_1728_72
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-4980_496_392
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-4976_1312_232
+env_cubemap used on world geometry without rebuilding map. . ignoring: maps/ep2_outland_01/wood/woodfloor008a_-3925_1697_200
+env_cubemap used on world geometry without rebuilding map. . ignoring: overlays/bloodpool3
+[HL2VRU] parse detour 1: self=3A163130 kv=03917580 class=weapon_proto1 orig=2D0B4FC0
+Weapon 'weapon_proto1' not configured properly! Missing vrmodel!
+[HL2VRU] parse detour 1: self=3A91A8A0 kv=03917580 class=weapon_alyxgun orig=2D0B4FC0
+Weapon 'weapon_alyxgun' not configured properly! Missing vrmodel!
+[HL2VRU] parse detour 1: self=37D82F28 kv=03917680 class=weapon_annabelle orig=2D0B4FC0
+Weapon 'weapon_annabelle' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizenpackage' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizensuitcase' not configured properly! Missing vrmodel!
+Weapon 'weapon_hopwire' not configured properly! Missing vrmodel!
+Weapon 'weapon_physgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_stunstick' not configured properly! Missing vrmodel!
+Error: Material "hud/throwarc" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_0" : proxy "TextureScroll" unable to initialize!
+CModelLoader::Map_IsValid:  No such map 'maps/hlvr/ep2_outland_01a.bsp'
+Precache called on a point_template that has no templates: template.debris.01
+Precache called on a point_template that has no templates: 
+Precache called on a point_template that has no templates: ptemplate.antlion.player
+Precache called on a point_template that has no templates: template.trains
+Precache called on a point_template that has no templates: template_door_blocker
+'cfg/motd.txt' not found; not loaded
+'cfg/motd_text.txt' not found; not loaded
+SV_ActivateServer: setting tickrate to 66.7
+[HL2VRU] menu shortcut initialized root=052F16B0
+VPROF: CPhysicsHook::FrameUpdatePostEntityThink took 0.030 seconds
+KeyValues Error: RecursiveLoadFromBuffer:  got EOF instead of keyname in file materials/effects/spark.vmt
+UnlitGeneric, (*proxies*), (*AnimatedTexture*), 
+KeyValues Error: RecursiveLoadFromBuffer:  got EOF instead of keyname in file materials/decals/flesh/blood4.vmt
+DecalModulate, 
+Error: Material "materials/hud/throwarc_rendermode_1" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_2" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_3" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_4" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_5" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_7" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_8" : proxy "TextureScroll" unable to initialize!
+Error: Material "materials/hud/throwarc_rendermode_9" : proxy "TextureScroll" unable to initialize!
+KeyValues Error: RecursiveLoadFromBuffer:  got EOF instead of keyname in file materials/effects/yellowflare.vmt
+UnlitGeneric, (*proxies*), (*AnimatedTexture*), 
+Creating VR weapon selection screen...
+Creating VR hand HUD...
+Creating VR weapon HUD...
+[HL2VRU] parse detour 0: self=467C9440 kv=03982D40 class=weapon_proto1 orig=2C8582D0
+Weapon 'weapon_proto1' not configured properly! Missing vrmodel!
+[HL2VRU] parse detour 0: self=519EBE78 kv=03982E00 class=weapon_alyxgun orig=2C8582D0
+Weapon 'weapon_alyxgun' not configured properly! Missing vrmodel!
+[HL2VRU] parse detour 0: self=519ED810 kv=03982D20 class=weapon_annabelle orig=2C8582D0
+Weapon 'weapon_annabelle' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizenpackage' not configured properly! Missing vrmodel!
+Weapon 'weapon_citizensuitcase' not configured properly! Missing vrmodel!
+Weapon 'weapon_hopwire' not configured properly! Missing vrmodel!
+Weapon 'weapon_physgun' not configured properly! Missing vrmodel!
+Weapon 'weapon_stunstick' not configured properly! Missing vrmodel!
+[HL2VRU] laser endpoint entry: caller=2C6B4E11 expected=2C849CC2 secondary=2C849D02 self=0C326100 endpoint=(0.0000 0.0000 0.0000)
+[HL2VRU] sight adjust entry: self=0C326100 caller=2C6B4E11 expected=2C849CC7 paused=0 cv1=0
+Compact freed 851968 bytes
+Calibrating VR base position
+[HL2VRU] server: HMD vfuncs at 131/132
+[HL2VRU] buttons hand 0: now=00000000 pressed=00000000 released=00000000
+[HL2VRU] buttons hand 1: now=00000000 pressed=00000000 released=00000000
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3619)
+[HL2VRU] sight adjust entry: self=0C7B9600 caller=2C842FD0 expected=2C849CC7 paused=0 cv1=0
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] sight adjust entry: self=0C7B9C00 caller=2C842FD0 expected=2C849CC7 paused=0 cv1=0
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-667.9999 48.0000 756.8620)
+[HL2VRU] sight adjust entry: self=514A9198 caller=2C837F46 expected=2C849CC7 paused=0 cv1=0
+Redownloading all lightmaps
+VPROF: CViewRender::DrawOpaqueRenderables took 0.118 seconds
+VPROF: CViewRender::DrawOpaqueRenderables took 0.108 seconds
+Requesting texture value from var "$basetexture" which is not a texture value (material: ___debugdrawenvmapmask_2)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __depthwrite10)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __depthwrite11)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __colordepthwrite10)
+Requesting texture value from var "$basetexture" which is not a texture value (material: __colordepthwrite11)
+Requesting texture value from var "$basetexture" which is not a texture value (material: decals/rendermodelshadow)
+Requesting texture value from var "$glint" which is not a texture value (material: models/humans/male/eyeball_r)
+Requesting texture value from var "$glint" which is not a texture value (material: models/humans/male/eyeball_l)
+Requesting texture value from var "$glint" which is not a texture value (material: models/alyx/eyeball_r)
+Requesting texture value from var "$glint" which is not a texture value (material: models/alyx/eyeball_l)
+Predrew 1658 materials
+VPROF: CViewRender::Render took 0.239 seconds
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3619)
+[HL2VRU] sight adjust entry: self=0C7B9600 caller=2C842FD0 expected=2C849CC7 paused=0 cv1=0
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] sight adjust entry: self=0C7B9C00 caller=2C842FD0 expected=2C849CC7 paused=0 cv1=0
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-667.9999 48.0000 756.8620)
+[HL2VRU] sight adjust entry: self=514A9198 caller=2C837F46 expected=2C849CC7 paused=0 cv1=0
+VPROF: CPhysicsHook::FrameUpdatePostEntityThink took 0.028 seconds
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3619)
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-667.9999 48.0000 756.8620)
+[HL2VRU] sight adjust entry: self=0C7B9600 caller=2C842FD0 expected=2C849CC7 paused=0 cv1=0
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3619)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-667.9999 48.0000 756.8620)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3619)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-667.9999 48.0000 756.8620)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3620)
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-668.0000 48.0000 756.8621)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3620)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)
+[HL2VRU] laser endpoint entry: caller=2C837F46 expected=2C849CC2 secondary=2C849D02 self=514A9198 endpoint=(-668.0000 48.0000 756.8621)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9600 endpoint=(-657.0781 54.0223 812.3620)
+[HL2VRU] laser endpoint entry: caller=2C842FD0 expected=2C849CC2 secondary=2C849D02 self=0C7B9C00 endpoint=(-657.0544 41.7839 812.3710)

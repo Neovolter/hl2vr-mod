@@ -1,0 +1,31 @@
+addon.cpp
+aim.cpp
+fixes.cpp
+hooks.cpp
+memoverride.cpp
+cl : Command line warning D9025 : overriding '/Zc:wchar_t-' with '/Zc:wchar_t'
+menu.cpp
+plugin.cpp
+pose.cpp
+recoil.cpp
+scan.cpp
+sdk_glue.cpp
+sight.cpp
+svfeat.cpp
+vmath.cpp
+wofs.cpp
+convar.cpp
+characterset.cpp
+utlbuffer.cpp
+utlstring.cpp
+interface.cpp
+filesystem_helpers.cpp
+Generating Code...
+buffer.c
+hook.c
+trampoline.c
+hde32.c
+Generating Code...
+   Creating library N:\GAME\Soft\hl2vru my new\final\HL2VRU-0.0.9\out\hl2vru.lib and object N:\GAME\Soft\hl2vru my new\final\HL2VRU-0.0.9\out\hl2vru.exp
+Updated release payload: files\addons\hl2vru.dll
+BUILD OK

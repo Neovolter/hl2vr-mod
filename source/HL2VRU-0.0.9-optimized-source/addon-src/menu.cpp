@@ -283,7 +283,7 @@ public:
         control->AddActionSignalTarget(this);
         m_checks.push_back(binding);
         m_bindings.push_back(binding);
-        m_rows.push_back(control);
+        m_rows.push_back({ control, RowButton });
         m_settings.push_back(cvarName);
         refresh.push_back(binding);
     }
@@ -296,12 +296,12 @@ public:
         sprintf_s(controlName, "Label%d", row);
         auto *label = new vgui::Label(this, controlName, text);
         StyleLabel(label);
-        m_rows.push_back(label);
+        m_rows.push_back({ label, RowLabel });
 
         sprintf_s(controlName, "ValueLabel%d", row);
         m_valueLabels.push_back(new vgui::Label(this, controlName, ""));
         StyleLabel(m_valueLabels.back(), kMenuAccent);
-        m_rows.push_back(m_valueLabels.back());
+        m_rows.push_back({ m_valueLabels.back(), RowValueLabel });
 
         sprintf_s(controlName, "Slider%d", row);
         auto *slider = new vgui::Slider(this, controlName);
@@ -323,7 +323,7 @@ public:
         slider->AddActionSignalTarget(this);
         m_sliders.push_back(binding);
         m_bindings.push_back(binding);
-        m_rows.push_back(slider);
+        m_rows.push_back({ slider, RowSlider });
         m_settings.push_back(cvarName);
         refresh.push_back(binding);
     }
@@ -356,11 +356,11 @@ public:
 
     void FocusFirst() override
     {
-        for (vgui::Panel *row : m_rows)
+        for (const Row &row : m_rows)
         {
-            if (dynamic_cast<vgui::Button *>(row) || dynamic_cast<vgui::Slider *>(row))
+            if (row.kind == RowButton || row.kind == RowSlider)
             {
-                row->RequestFocus();
+                row.panel->RequestFocus();
                 return;
             }
         }
@@ -412,26 +412,27 @@ protected:
         int y = 38;
         for (size_t i = 0; i < m_rows.size(); ++i)
         {
-            vgui::Panel *row = m_rows[i];
-            if (dynamic_cast<vgui::Slider *>(row))
+            const Row &row = m_rows[i];
+            switch (row.kind)
             {
-                row->SetPos(260, y);
-                row->SetSize(GetWide() - 360, 26);
+            case RowSlider:
+                row.panel->SetPos(260, y);
+                row.panel->SetSize(GetWide() - 360, 26);
                 y += 32;
-            }
-            else if (dynamic_cast<vgui::Button *>(row))
-            {
-                row->SetPos(0, y);
-                row->SetSize(GetWide(), 26);
+                break;
+            case RowButton:
+                row.panel->SetPos(0, y);
+                row.panel->SetSize(GetWide(), 26);
                 y += 32;
-            }
-            else if (dynamic_cast<vgui::Label *>(row))
-            {
-                bool isValue = false;
-                for (auto *valueLabel : m_valueLabels)
-                    if (valueLabel == row) isValue = true;
-                row->SetPos(isValue ? GetWide() - 100 : 0, y + 2);
-                row->SetSize(isValue ? 100 : 250, 26);
+                break;
+            case RowLabel:
+                row.panel->SetPos(0, y + 2);
+                row.panel->SetSize(250, 26);
+                break;
+            case RowValueLabel:
+                row.panel->SetPos(GetWide() - 100, y + 2);
+                row.panel->SetSize(100, 26);
+                break;
             }
         }
         if (m_info)
@@ -439,10 +440,12 @@ protected:
     }
 
 private:
+    enum RowKind { RowButton, RowSlider, RowLabel, RowValueLabel };
+    struct Row { vgui::Panel *panel; RowKind kind; };
     vgui::Label *m_title = nullptr;
     vgui::Label *m_info = nullptr;
     vgui::Button *m_defaults = nullptr;
-    std::vector<vgui::Panel *> m_rows;
+    std::vector<Row> m_rows;
     std::vector<vgui::Label *> m_valueLabels;
     std::vector<Refreshable *> m_bindings;
     std::vector<CvarCheck *> m_checks;
@@ -1539,6 +1542,7 @@ static void Menu_ToggleNow();
 
 static volatile LONG s_openRequested = 0;
 static volatile LONG s_pendingOptionsOpen = 0;
+static vgui::VPANEL s_cachedOptions = 0;
 static ULONGLONG s_pendingOptionsSince = 0;
 static const ULONGLONG kPendingOptionsTimeoutMs = 5000;
 #ifdef HL2VRU_DIAG
@@ -1587,13 +1591,17 @@ public:
             if (GetTickCount64() - s_pendingOptionsSince >= kPendingOptionsTimeoutMs)
             {
                 InterlockedExchange(&s_pendingOptionsOpen, 0);
+                s_cachedOptions = 0;
                 LOG("main-menu settings: native options did not appear; open request dropped\n");
             }
             else if (s_engineVgui && !(s_dialog && s_dialog->IsVisible()))
             {
-                vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
-                vgui::VPANEL options = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
-                if (options)
+                if (!s_cachedOptions)
+                {
+                    vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
+                    s_cachedOptions = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
+                }
+                if (s_cachedOptions)
                 {
                     InterlockedExchange(&s_pendingOptionsOpen, 0);
                     LOG("main-menu settings: native options visible, opening addon dialog\n");
@@ -1664,6 +1672,7 @@ static void CommandOpen(const CCommand &)
         {
             s_engineClient->ClientCmd("ToggleVROptions");
             s_pendingOptionsSince = GetTickCount64();
+            s_cachedOptions = 0;
             InterlockedExchange(&s_pendingOptionsOpen, 1);
             LOG("main-menu settings: opening native options first\n");
             return;
@@ -2085,6 +2094,7 @@ void Menu_Shutdown()
     InterlockedExchange(&s_openRequested, 0);
     InterlockedExchange(&s_pendingOptionsOpen, 0);
     s_pendingOptionsSince = 0;
+    s_cachedOptions = 0;
     if (s_shortcut)
     {
         if (vgui::ivgui())

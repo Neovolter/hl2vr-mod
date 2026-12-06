@@ -103,6 +103,13 @@ static bool ClassIs(void *ent, const char *name)
     return !strcmp(c, name);
 }
 
+static bool ClassStrIs(const char *c, const char *name)
+{
+    if (!c) return false;
+    if (!strncmp(c, "hlvr_", 5)) c += 5;
+    return !strcmp(c, name);
+}
+
 static bool WildMatch(const char *c, const char *pat) // "npc_zomb*"
 {
     size_t n = strlen(pat);
@@ -133,6 +140,8 @@ struct HandState
     V3 lastRel; float lastTime = -1; float nextAttack = 0; float nextSwing = 0; float lastYaw = 0; void *lastMeleeWeapon = nullptr; float meleeWeaponChangedAt = -1;
     // grip-holster
     unsigned lastHolstered = 0xffffffff; char lastClass[64] = { 0 };
+    // per-tick weapon classname pointer cache (engine-owned string, compared by pointer only)
+    const char *lastWeaponClass = nullptr;
 };
 static HandState s_h[2];
 
@@ -262,6 +271,29 @@ static float PlayerYaw(void *player)
 
 struct MeleeDiag { float maxSpeed = 0, maxCtrl = 0; int cooldown = 0, prop = 0, yaw = 0, ticks = 0; float next = 0; const char *what = ""; };
 static MeleeDiag s_diag[2];
+
+// Cached hlvr_weaponforegrip entity indices. RpgTwoHandTick used to scan all
+// 2046 entity slots on every grip press; cache the (rare) foregrips at level
+// init and re-resolve by index each use so no dangling pointers are kept.
+static int s_foregripIdx[64];
+static int s_foregripCount = 0;
+
+static void RefreshForegrips()
+{
+    s_foregripCount = 0;
+    if (!s_eng)
+        return;
+    for (int i = 2; i < 2048 && s_foregripCount < 64; ++i)
+    {
+        edict_t *ed = s_eng->PEntityOfEntIndex(i);
+        if (!ed || ed->IsFree() || !ed->GetUnknown())
+            continue;
+        void *e = ed->GetUnknown()->GetBaseEntity();
+        if (strcmp(Classname(e), "hlvr_weaponforegrip"))
+            continue;
+        s_foregripIdx[s_foregripCount++] = i;
+    }
+}
 static void DiagFlush(int idx, float now)
 {
     MeleeDiag &d = s_diag[idx];
@@ -274,28 +306,30 @@ static void DiagFlush(int idx, float now)
     d.next = nx;
 }
 
-static void MeleeTick(void *player, int idx, HandState &hs)
+static void MeleeTick(void *player, int idx, HandState &hs, void *weapon)
 {
     void *hand = hs.hand;
     float now = CurTime();
     MeleeDiag &dg = s_diag[idx];
     DiagFlush(idx, now);
     dg.ticks++;
-    void *weapon = G.handWeapon(hand, nullptr);
     if (weapon != hs.lastMeleeWeapon)
     {
         hs.lastMeleeWeapon = weapon;
         hs.meleeWeaponChangedAt = now;
         hs.lastTime = -1;
     }
+    const char *weaponClass = weapon ? Classname(weapon) : nullptr;
+    if (weaponClass != hs.lastWeaponClass)
+        hs.lastWeaponClass = weaponClass;
     if (now < hs.nextAttack) { hs.lastTime = -1; dg.cooldown++; return; }
-    dg.what = weapon ? Classname(weapon) : "empty hand";
+    dg.what = weapon ? hs.lastWeaponClass : "empty hand";
     if (!weapon && EntFromHandle(*(unsigned *)((uint8_t *)hand + OFF_HAND_USE))) { hs.lastTime = -1; dg.prop++; return; } // holding a prop
     float minSpeed = hl2vru_melee_speed_hand.GetFloat(), cooldown = 0.2f;
     V3 point;
     if (weapon)
     {
-        if (ClassIs(weapon, "weapon_crowbar") || ClassIs(weapon, "weapon_stunstick")) { hs.lastTime = -1; return; } // own melee
+        if (ClassStrIs(hs.lastWeaponClass, "weapon_crowbar") || ClassStrIs(hs.lastWeaponClass, "weapon_stunstick")) { hs.lastTime = -1; return; } // own melee
         minSpeed = hl2vru_melee_speed_weapon.GetFloat(); cooldown = 0.4f;
         float o[3] = { 0, 0, 0 };
         G.getAttach(weapon, nullptr, "muzzle", o, nullptr, nullptr, nullptr);
@@ -333,16 +367,24 @@ static void MeleeTick(void *player, int idx, HandState &hs)
     hs.lastRel = rel; hs.lastTime = now;
     if (dt <= 0) return;
     float speed = Len(delta) / dt;
-    float hv[3];
-    G.handVel(hand, nullptr, hv);
-    float ctrlSpeed = testAmp > 0 ? speed : Len(LoadV(hv));
     if (speed > dg.maxSpeed) dg.maxSpeed = speed;
-    if (ctrlSpeed > dg.maxCtrl) dg.maxCtrl = ctrlSpeed;
     float minCtrl = hl2vru_melee_speed_controller.GetFloat();
-    if (speed > minSpeed && ctrlSpeed > minCtrl && hl2vru_debug.GetBool())
-        LOG("melee: swing detected, hand %d speed %.0f (min %.0f)\n", idx, speed, minSpeed);
-    if (speed > minSpeed && ctrlSpeed > minCtrl)
-        MeleeHit(player, hs, weapon, point - delta, point, NormEps(delta), speed, minSpeed, cooldown, false, hv);
+
+    // Controller velocity is only consulted when the positional speed already
+    // exceeds the swing threshold, so skip the engine call in the common case.
+    float hv[3] = { 0, 0, 0 };
+    float ctrlSpeed = testAmp > 0 ? speed : 0.0f;
+    if (speed > minSpeed)
+    {
+        if (testAmp <= 0)
+            G.handVel(hand, nullptr, hv);
+        ctrlSpeed = testAmp > 0 ? speed : Len(LoadV(hv));
+        if (ctrlSpeed > dg.maxCtrl) dg.maxCtrl = ctrlSpeed;
+        if (ctrlSpeed > minCtrl && hl2vru_debug.GetBool())
+            LOG("melee: swing detected, hand %d speed %.0f (min %.0f)\n", idx, speed, minSpeed);
+        if (ctrlSpeed > minCtrl)
+            MeleeHit(player, hs, weapon, point - delta, point, NormEps(delta), speed, minSpeed, cooldown, false, testAmp > 0 ? nullptr : hv);
+    }
 }
 
 // ---------------------------------------------------------------- grip-holster (HL2VRU FUN_1043de90)
@@ -370,7 +412,7 @@ static void Holster(void *player, void *hand, void *weapon)
 
 static ConVar *s_toggleGrab = nullptr;
 
-static void GripTick(void *player, int idx, HandState &hs)
+static void GripTick(void *player, int idx, HandState &hs, void *weapon)
 {
     void *hand = hs.hand;
     int *b = (int *)((uint8_t *)player + OFF_BUTTONS);
@@ -402,7 +444,7 @@ static void GripTick(void *player, int idx, HandState &hs)
     bool gripPressedNew = (pressed & grip) && !otherHeld;
     bool gripNotHeld = !(buttons & grip) && !otherHeld;
 
-    void *weapon = G.handWeapon(hand, nullptr);
+    { const char *wc = weapon ? Classname(weapon) : nullptr; if (wc != hs.lastWeaponClass) hs.lastWeaponClass = wc; }
     if (!weapon)
     {
         if (!gripPressedNew || *((uint8_t *)hand + OFF_HAND_BUSY))
@@ -489,14 +531,20 @@ static void RpgTwoHandTick(void *player)
     }
     unsigned owner = EHandleOf(rpg);
     V3 handPos = AbsOrigin(left);
+    // Foregrips spawn with the RPG (possibly after level init); populate lazily.
+    if (s_foregripCount == 0)
+        RefreshForegrips();
     void *grip = nullptr;
     float best = 12.0f;
-    for (int i = 2; i < 2048; i++)
+    for (int n = 0; n < s_foregripCount; ++n)
     {
-        edict_t *ed = s_eng->PEntityOfEntIndex(i);
-        if (!ed || ed->IsFree() || !ed->GetUnknown()) continue;
+        edict_t *ed = s_eng->PEntityOfEntIndex(s_foregripIdx[n]);
+        if (!ed || ed->IsFree() || !ed->GetUnknown())
+            continue;
         void *e = ed->GetUnknown()->GetBaseEntity();
-        if (strcmp(Classname(e), "hlvr_weaponforegrip") || *(unsigned *)((uint8_t *)e + OFF_FOREGRIP_OWNER) != owner) continue;
+        if (strcmp(Classname(e), "hlvr_weaponforegrip") ||
+            *(unsigned *)((uint8_t *)e + OFF_FOREGRIP_OWNER) != owner)
+            continue;
         float d = Len(AbsOrigin(e) - handPos);
         if (d < best) { best = d; grip = e; }
     }
@@ -521,8 +569,10 @@ static void TickSafe(void *player)
         for (int i = 0; i < 2; i++)
         {
             if (!s_h[i].hand) continue;
-            if (s_gripOk && hlvr_control_grip_holster_mode.GetBool()) GripTick(player, i, s_h[i]);
-            if (s_meleeOk && hlvr_allow_generic_melee.GetBool()) MeleeTick(player, i, s_h[i]);
+            // One hooked engine call per hand per tick instead of two.
+            void *weapon = G.handWeapon(s_h[i].hand, nullptr);
+            if (s_gripOk && hlvr_control_grip_holster_mode.GetBool()) GripTick(player, i, s_h[i], weapon);
+            if (s_meleeOk && hlvr_allow_generic_melee.GetBool()) MeleeTick(player, i, s_h[i], weapon);
         }
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
@@ -549,7 +599,8 @@ static void __fastcall Det_Player404(void *player, void *edx)
 
 void SvFeat_Reset()
 {
-    for (auto &h : s_h) { h.hand = nullptr; h.lastTime = -1; h.lastMeleeWeapon = nullptr; h.meleeWeaponChangedAt = -1; h.nextAttack = h.nextSwing = 0; h.lastHolstered = 0xffffffff; h.lastClass[0] = '\0'; }
+    for (auto &h : s_h) { h.hand = nullptr; h.lastTime = -1; h.lastMeleeWeapon = nullptr; h.meleeWeaponChangedAt = -1; h.nextAttack = h.nextSwing = 0; h.lastHolstered = 0xffffffff; h.lastClass[0] = '\0'; h.lastWeaponClass = nullptr; }
+    RefreshForegrips();
 }
 
 // ---------------------------------------------------------------- test command: synthetic punch straight ahead

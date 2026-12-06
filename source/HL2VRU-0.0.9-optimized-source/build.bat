@@ -59,7 +59,14 @@ if not exist "%OUT%" mkdir "%OUT%"
 del /q "%ROOT%obj\*.obj" "%ROOT%obj\vc.pdb" "%OUT%\hl2vru.pdb" "%OUT%\hl2vru.lib" "%OUT%\hl2vru.exp" >nul 2>&1
 set INC=/I"%ROOT%include" /I"%SDK%\public" /I"%SDK%\public\tier0" /I"%SDK%\public\tier1" /I"%SDK%\common" /I"%MH%\include" /I"%SRC%"
 set "DEFS=/DWIN32 /D_WIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /DRAD_TELEMETRY_DISABLED /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_DEPRECATE /D_ALLOW_RUNTIME_LIBRARY_MISMATCH /D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH /DVPROF_LEVEL=0 /DPLATFORM_WINDOWS_PC /DCOMPILER_MSVC /DCOMPILER_MSVC32 /DVGUI_USEKEYBINDINGMAPS"
-set "CFLAGS=/nologo /c /O2 /Oy- /MT /EHsc /GS- /Zi /W0 /Zc:wchar_t- /Zc:forScope /std:c++17 /permissive /D_HAS_EXCEPTIONS=0 %SDK_COMPAT% %DEFS% %INC%"
+rem Audit build: set HL2VRU_WARN=4 for a one-off /W4 warning audit (release default stays /W0).
+set "WARN=/W0"
+if defined HL2VRU_WARN set "WARN=/W%HL2VRU_WARN%"
+rem menu.cpp needs native wchar_t (verified 2026-12-06: unified /Zc:wchar_t-
+rem fails to link against vgui_controls.lib with 24 LNK2001s for wchar_t
+rem overloads such as Label::SetText(unsigned short const *)); all other TUs
+rem use /Zc:wchar_t- to match the SDK majority.
+set "CFLAGS=/nologo /c /O2 /Oy- /MT /EHsc /GS- /Zi %WARN% /Zc:wchar_t- /Zc:forScope /std:c++17 /permissive /D_HAS_EXCEPTIONS=0 %SDK_COMPAT% %DEFS% %INC%"
 for %%F in ("%SRC%\*.cpp") do (
     if /I "%%~nxF"=="menu.cpp" (
         cl %CFLAGS% %DIAGDEF% /Zc:wchar_t /Fo"%ROOT%obj\\" /Fd"%ROOT%obj\vc.pdb" "%%~F" || exit /b 1
