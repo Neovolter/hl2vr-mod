@@ -142,8 +142,12 @@ bool Sight_CopyVisualEndpoint(void *target, float *out, bool visibleBeam)
     return true;
 }
 
+static bool s_sightWarned[30] = {};
+
 void Sight_Reset()
 {
+    for (int i = 0; i < 30; ++i)
+        s_sightWarned[i] = false;
     Sight_ClearVisualEndpoint();
     s_logHandle = 0xffffffff;
     s_logId = -1;
@@ -208,6 +212,64 @@ static bool SafeAttachment(IClientEntity *entity, int attachment, float *origin,
     }
 }
 
+// Shared by Sight_AdjustEndpoint and Sight_AdjustBeam. Both paths must apply
+// the exact same rotation; duplicating the math risked divergence.
+// Optional origin/angles/basis outputs let the endpoint path keep its exact
+// debug log without re-deriving the basis.
+static bool ComputeBeamCorrection(int id, IClientEntity *entity, int attachment,
+                                  const float *endpoint, float *out,
+                                  float *originOut, float *anglesOut,
+                                  V3 *forwardOut, V3 *origFwdOut,
+                                  V3 *origRightOut, V3 *origUpOut,
+                                  float *rightOut, float *upOut)
+{
+    auto field = [id](int f, float lo, float hi) {
+        ConVar *v = Sight_Var(f, id);
+        float x = v ? v->GetFloat() : 0.0f;
+        return isfinite(x) ? Clamp(x, lo, hi) : 0.0f;
+    };
+    float right = field(1, -5.0f, 5.0f) - field(3, 0.0f, 5.0f);
+    float up = field(2, -5.0f, 5.0f) + field(4, 0.0f, 5.0f);
+    if (fabsf(right) < 0.0001f && fabsf(up) < 0.0001f)
+        return false;
+    if (id >= 0 && id < 30 && !s_sightWarned[id])
+    {
+        s_sightWarned[id] = true;
+        LOGW("sight: weapon id=%d has a deliberate laser offset (left/right %.2f deg, up %.2f deg); "
+             "the beam no longer follows the barrel. Set hl2vru_sight_*_%d to 0 for a barrel-aligned beam\n",
+             id, right, up, id);
+    }
+    float origin[3] = {}, angles[3] = {};
+    if (!SafeAttachment(entity, attachment, origin, angles))
+        return false;
+    for (int i = 0; i < 3; ++i)
+        if (!isfinite(origin[i]) || !isfinite(angles[i]))
+            return false;
+    V3 originalForward, originalRight, originalUp;
+    AngleVectors(angles, &originalForward, &originalRight, &originalUp);
+    const float degToRad = 3.14159265358979323846f / 180.0f;
+    V3 rightAdjusted = NormEps(originalForward + originalRight * tanf(right * degToRad));
+    V3 pitchUp = NormEps(originalUp - rightAdjusted * Dot(rightAdjusted, originalUp));
+    V3 forward = NormEps(rightAdjusted + pitchUp * tanf(up * degToRad));
+    V3 delta = LoadV(endpoint) - LoadV(origin);
+    float length = Len(delta);
+    if (!isfinite(length) || length < 0.001f)
+        return false;
+    V3 corrected = LoadV(origin) + forward * length;
+    if (!isfinite(corrected.x) || !isfinite(corrected.y) || !isfinite(corrected.z))
+        return false;
+    StoreV(out, corrected);
+    if (originOut) { originOut[0] = origin[0]; originOut[1] = origin[1]; originOut[2] = origin[2]; }
+    if (anglesOut) { anglesOut[0] = angles[0]; anglesOut[1] = angles[1]; anglesOut[2] = angles[2]; }
+    if (forwardOut) *forwardOut = forward;
+    if (origFwdOut) *origFwdOut = originalForward;
+    if (origRightOut) *origRightOut = originalRight;
+    if (origUpOut) *origUpOut = originalUp;
+    if (rightOut) *rightOut = right;
+    if (upOut) *upOut = up;
+    return true;
+}
+
 bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr_t caller)
 {
 #ifdef HL2VRU_DIAG
@@ -255,51 +317,18 @@ bool Sight_AdjustEndpoint(void *self, const float *endpoint, float *out, uintptr
 #endif
         if (!enabled || !enabled->GetBool())
             return false;
-        static bool warned[30] = {};
-        // right/up are signed (negative = left/lower). left/higher are unsigned
-        // magnitudes (0..5) that move the beam further left and higher.
-        auto field = [id](int f, float lo, float hi) {
-            ConVar *v = Sight_Var(f, id);
-            float x = v ? v->GetFloat() : 0.0f;
-            return isfinite(x) ? Clamp(x, lo, hi) : 0.0f;
-        };
-        float right = field(1, -5.0f, 5.0f) - field(3, 0.0f, 5.0f);
-        float up = field(2, -5.0f, 5.0f) + field(4, 0.0f, 5.0f);
-        if (fabsf(right) < 0.0001f && fabsf(up) < 0.0001f)
-            return false;
-        if (!warned[id])
-        {
-            warned[id] = true;
-            LOGW("sight: weapon id=%d has a deliberate laser offset (left/right %.2f deg, up %.2f deg); "
-                 "the beam no longer follows the barrel. Set hl2vru_sight_*_%d to 0 for a barrel-aligned beam\n",
-                 id, right, up, id);
-        }
-
         float origin[3] = {}, angles[3] = {};
-        if (!SafeAttachment(entity, attachment, origin, angles))
-            return false;
-        for (int i = 0; i < 3; ++i)
-            if (!isfinite(origin[i]) || !isfinite(angles[i]))
-                return false;
-        V3 originalForward, originalRight, originalUp;
-        AngleVectors(angles, &originalForward, &originalRight, &originalUp);
-        const float degToRad = 3.14159265358979323846f / 180.0f;
-        V3 rightAdjusted = NormEps(originalForward + originalRight * tanf(right * degToRad));
-        V3 pitchUp = NormEps(originalUp - rightAdjusted * Dot(rightAdjusted, originalUp));
-        V3 forward = NormEps(rightAdjusted + pitchUp * tanf(up * degToRad));
-        V3 delta = LoadV(endpoint) - LoadV(origin);
-        float length = Len(delta);
-        if (!isfinite(length) || length < 0.001f)
-            return false;
-        V3 corrected = LoadV(origin) + forward * length;
-        if (!isfinite(corrected.x) || !isfinite(corrected.y) || !isfinite(corrected.z))
+        V3 forward, originalForward, originalRight, originalUp;
+        float right = 0.0f, up = 0.0f;
+        if (!ComputeBeamCorrection(id, entity, attachment, endpoint, out,
+                                   origin, angles, &forward, &originalForward,
+                                   &originalRight, &originalUp, &right, &up))
             return false;
         uint32_t laserHandle = (uint32_t)((IHandleEntity *)self)->GetRefEHandle().ToInt();
         uint32_t ownerHandle = (uint32_t)entity->GetRefEHandle().ToInt();
         IClientEntity *laser = list->GetClientEntityFromHandle(HandleFromRawIndex(laserHandle));
         if (ownerHandle != handle || laser != (IClientEntity *)self)
             return false;
-        StoreV(out, corrected);
         s_visualLaser = self;
         s_visualLaserHandle = laserHandle;
         s_visualOwnerHandle = ownerHandle;
@@ -391,33 +420,9 @@ static bool Sight_AdjustBeam(void *beam, const float *endpoint, float *out)
  ConVar *enabled = Sight_Var(0, id);
  if (!enabled || !enabled->GetBool())
  return false;
- auto field = [id](int f, float lo, float hi) {
- ConVar *v = Sight_Var(f, id);
- float x = v ? v->GetFloat() : 0.0f;
- return isfinite(x) ? Clamp(x, lo, hi) : 0.0f;
- };
- float right = field(1, -5.0f, 5.0f) - field(3, 0.0f, 5.0f);
- float up = field(2, -5.0f, 5.0f) + field(4, 0.0f, 5.0f);
- if (fabsf(right) < 0.0001f && fabsf(up) < 0.0001f)
- return false;
- float origin[3] = {}, angles[3] = {};
- if (!SafeAttachment(owner, 1, origin, angles))
- return false;
- V3 originalForward, originalRight, originalUp;
- AngleVectors(angles, &originalForward, &originalRight, &originalUp);
- const float degToRad = 3.14159265358979323846f / 180.0f;
- V3 rightAdjusted = NormEps(originalForward + originalRight * tanf(right * degToRad));
- V3 pitchUp = NormEps(originalUp - rightAdjusted * Dot(rightAdjusted, originalUp));
- V3 forward = NormEps(rightAdjusted + pitchUp * tanf(up * degToRad));
- V3 original = LoadV(endpoint);
- float length = Len(original - LoadV(origin));
- if (!isfinite(length) || length < 0.001f)
- return false;
- V3 corrected = LoadV(origin) + forward * length;
- if (!isfinite(corrected.x) || !isfinite(corrected.y) || !isfinite(corrected.z))
- return false;
- StoreV(out, corrected);
- return true;
+ return ComputeBeamCorrection(id, owner, 1, endpoint, out,
+                             nullptr, nullptr, nullptr, nullptr,
+                             nullptr, nullptr, nullptr, nullptr);
  }
  __except (EXCEPTION_EXECUTE_HANDLER)
  {
