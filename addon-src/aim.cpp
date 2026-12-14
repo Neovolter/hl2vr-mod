@@ -643,6 +643,9 @@ bool Aim_Install(const ModuleInfo &client, CreateInterfaceFn engineFactory)
 
 #else
 
+// Release builds: aim diagnostics are compiled out. Aim_Install is only called
+// from addon.cpp under HL2VRU_DIAG; this no-op stub keeps release hook counts
+// (and per-frame cost) at zero.
 bool Aim_Install(const ModuleInfo &, CreateInterfaceFn) { return true; }
 void Aim_Reset() {}
 
