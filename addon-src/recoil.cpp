@@ -30,6 +30,9 @@ static ConVar s_kickDebug("hl2vru_recoil_kick_debug", "0", FCVAR_NONE,
 static const float kPi = 3.14159265358979323846f;
 
 static SRWLOCK s_lock = SRWLOCK_INIT;
+// Recoil state is read/written on the client game thread only (NotifyShot from
+// the tracer hook, AdjustEndpoint from the laser hooks). No lock needed; do not
+// call these from another thread.
 static bool s_active = false;
 static ULONGLONG s_startMs = 0;
 static float s_pitchDeg = 0.0f;
