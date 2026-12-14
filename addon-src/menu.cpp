@@ -1542,6 +1542,7 @@ static void Menu_ToggleNow();
 
 static volatile LONG s_openRequested = 0;
 static volatile LONG s_pendingOptionsOpen = 0;
+static vgui::VPANEL s_cachedOptions = 0;
 static ULONGLONG s_pendingOptionsSince = 0;
 static const ULONGLONG kPendingOptionsTimeoutMs = 5000;
 #ifdef HL2VRU_DIAG
@@ -1590,13 +1591,17 @@ public:
             if (GetTickCount64() - s_pendingOptionsSince >= kPendingOptionsTimeoutMs)
             {
                 InterlockedExchange(&s_pendingOptionsOpen, 0);
+                s_cachedOptions = 0;
                 LOG("main-menu settings: native options did not appear; open request dropped\n");
             }
             else if (s_engineVgui && !(s_dialog && s_dialog->IsVisible()))
             {
-                vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
-                vgui::VPANEL options = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
-                if (options)
+                if (!s_cachedOptions)
+                {
+                    vgui::VPANEL root = s_engineVgui->GetPanel(PANEL_ROOT);
+                    s_cachedOptions = root ? FindVisiblePanelClass(root, "CVROptionsDialog", 0) : 0;
+                }
+                if (s_cachedOptions)
                 {
                     InterlockedExchange(&s_pendingOptionsOpen, 0);
                     LOG("main-menu settings: native options visible, opening addon dialog\n");
@@ -1667,6 +1672,7 @@ static void CommandOpen(const CCommand &)
         {
             s_engineClient->ClientCmd("ToggleVROptions");
             s_pendingOptionsSince = GetTickCount64();
+            s_cachedOptions = 0;
             InterlockedExchange(&s_pendingOptionsOpen, 1);
             LOG("main-menu settings: opening native options first\n");
             return;
@@ -2088,6 +2094,7 @@ void Menu_Shutdown()
     InterlockedExchange(&s_openRequested, 0);
     InterlockedExchange(&s_pendingOptionsOpen, 0);
     s_pendingOptionsSince = 0;
+    s_cachedOptions = 0;
     if (s_shortcut)
     {
         if (vgui::ivgui())
