@@ -288,6 +288,7 @@ void Addon_GameFrame(bool simulating)
 {
     if (InterlockedCompareExchange(&s_disabled, 0, 0) != 0)
         return;
+    Pose_BeginFrame();
     Menu_EarlyInit(g_Game.engineFactory);
     if (!Addon_IsPaused())
         Menu_Tick();

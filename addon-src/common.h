@@ -46,6 +46,7 @@ float GetServerFrameTime();
 // weapon pose features (pose.cpp)
 bool Pose_Install(const ModuleInfo &client, const ModuleInfo &server);
 void Pose_Reset();
+void Pose_BeginFrame();
 
 // grip-holster + universal melee (svfeat.cpp)
 bool SvFeat_Install(const ModuleInfo &server, CreateInterfaceFn engineFactory);

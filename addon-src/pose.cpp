@@ -92,12 +92,37 @@ static HandUpdSv s_origHandSv = nullptr;
 static ClassnameFn s_clGetClassname = nullptr;
 static LARGE_INTEGER s_qpf;
 
+// One QPC sample per frame. PoseImpl runs ~4x/frame (2 hands x client+server);
+// calling QueryPerformanceCounter inside every call is a redundant OS call in
+// the hottest path. Addon_GameFrame calls Pose_BeginFrame() once per frame;
+// if it has not run yet (e.g. pose called before the first frame), fall back
+// to a direct read so timing is never stale.
+static double s_frameNow = 0.0;
+static bool s_frameNowValid = false;
+
+void Pose_BeginFrame()
+{
+    LARGE_INTEGER c;
+    QueryPerformanceCounter(&c);
+    s_frameNow = (double)c.QuadPart / (double)s_qpf.QuadPart;
+    s_frameNowValid = true;
+}
+
 static double Now()
 {
+    if (s_frameNowValid)
+        return s_frameNow;
     LARGE_INTEGER c;
     QueryPerformanceCounter(&c);
     return (double)c.QuadPart / (double)s_qpf.QuadPart;
 }
+
+// Per-frame shoulder cache. The HMD pose is identical for the left and right
+// hand within a frame, but Shoulder() was called once per hand (2x/frame),
+// re-running both HMD vfuncs + AngleVectors + 3 cvar reads for the second hand.
+static V3 s_shoulderCache[2][2];      // [ctx: 0=client,1=server][side: 0=left,1=right]
+static bool s_shoulderValid[2][2] = {};
+static double s_shoulderFrame = -1.0;
 
 void Pose_Reset()
 {
@@ -120,6 +145,10 @@ void Pose_Reset()
         all[i]->lastDir[0] = 1;
         all[i]->lastDir[1] = all[i]->lastDir[2] = 0;
     }
+    s_shoulderFrame = -1.0;
+    for (int a = 0; a < 2; ++a)
+        for (int b = 0; b < 2; ++b)
+            s_shoulderValid[a][b] = false;
 }
 
 // ---------------------------------------------------------------- helpers
@@ -168,6 +197,26 @@ static bool Shoulder(Ctx &c, bool left, V3 &out)
     float rs = hlvr_virtualstock_offset_right.GetFloat();
     if (left) rs = -rs;
     out = LoadV(pos) + f * hlvr_virtualstock_offset_fwd.GetFloat() + r * rs + u * hlvr_virtualstock_offset_up.GetFloat();
+    return true;
+}
+
+static bool ShoulderCached(Ctx &c, bool left, V3 &out, double now)
+{
+    const int ci = c.server ? 1 : 0;
+    const int si = left ? 0 : 1;
+    if (s_shoulderFrame != now || !s_shoulderValid[ci][si])
+    {
+        V3 fresh;
+        if (!Shoulder(c, left, fresh))
+        {
+            s_shoulderValid[ci][si] = false;
+            return false;
+        }
+        s_shoulderCache[ci][si] = fresh;
+        s_shoulderValid[ci][si] = true;
+        s_shoulderFrame = now;
+    }
+    out = s_shoulderCache[ci][si];
     return true;
 }
 
@@ -308,7 +357,7 @@ static void PoseImpl(Ctx &c, void *hand, void *w, float *org, float *ang, float 
 
     // ---- virtual stock / two-hand transition (HL2VRU lambda FUN_1022bd80 + FUN_1022c1b0)
     V3 shoulder;
-    if (!Shoulder(c, left, shoulder))
+    if (!ShoulderCached(c, left, shoulder, now))
         shoulder = LoadV(org);
     V3 fwd;
     AngleVectors(ang, &fwd, nullptr, nullptr);
